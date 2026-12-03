@@ -413,8 +413,8 @@ tbody tr:hover { background: #f8fafc; }
     </div>
     <nav class="nav-links">
       <a href="index.html" class="">Overview</a>
-      <a href="payable.html" class="">1. Outstanding Payable</a>
-      <a href="receivable.html" class="">2. Outstanding Receivable</a>
+      <a href="payable.html" class="">1. Sundry Creditors (Payable)</a>
+      <a href="receivable.html" class="">2. Sundry Debtors (Receivable)</a>
       <a href="stock.html" class="">3. Stock in Hand</a>
       <a href="receivable-bills.html" class="active">4. Receivable by Bill</a>
     </nav>
@@ -436,7 +436,7 @@ tbody tr:hover { background: #f8fafc; }
     <div class="upload-bar" id="uploadBar">
       <div class="upload-info">
         <strong>Upload Tally Excel or CSV Export (.xlsx, .xls, .csv)</strong>
-        <span>Drag &amp; drop your exported Tally report here, or choose a file. Automatically skips Tally title rows.</span>
+        <span>Drag &amp; drop your exported Tally Group Outstandings file here, or choose a file. Automatically skips Tally title rows.</span>
       </div>
       <div class="upload-controls">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
@@ -478,7 +478,7 @@ tbody tr:hover { background: #f8fafc; }
 
     <div class="toolbar">
       <div class="search-box">
-        <input type="search" id="searchInput" placeholder="Search by party name, reference, group, or item..." />
+        <input type="search" id="searchInput" placeholder="Search by party name, group, or status..." />
       </div>
       <div class="filters">
         <span style="font-size:0.82rem;color:var(--muted);">Aging Bucket:</span>
@@ -915,7 +915,6 @@ window.TallyEngine = (() => {
       });
     }
 
-    // Load sample data immediately without needing external CDN
     const sheetName = config.sampleSheetName || 'Sample Tally Export';
     loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data');
   }

@@ -462,8 +462,8 @@ tbody tr:hover { background: #f8fafc; }
     </div>
     <nav class="nav-links">
       <a href="index.html" class="active">Overview</a>
-      <a href="payable.html" class="">1. Outstanding Payable</a>
-      <a href="receivable.html" class="">2. Outstanding Receivable</a>
+      <a href="payable.html" class="">1. Sundry Creditors (Payable)</a>
+      <a href="receivable.html" class="">2. Sundry Debtors (Receivable)</a>
       <a href="stock.html" class="">3. Stock in Hand</a>
       <a href="receivable-bills.html" class="">4. Receivable by Bill</a>
     </nav>
@@ -479,25 +479,25 @@ tbody tr:hover { background: #f8fafc; }
     <div class="cards-hub">
       <a class="hub-card" href="payable.html">
         <div>
-          <span class="hub-tag">Module 01</span>
+          <span class="hub-tag">Module 01 • Sundry Creditors</span>
           <h2>Outstanding Payable</h2>
-          <p>Sundry Creditors summary with pending balances, supplier advances, and vendor search.</p>
+          <p>Exported from <em>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Creditors</em>.</p>
         </div>
-        <span class="btn btn-primary" style="align-self:flex-start;">Open Payable Report &rarr;</span>
+        <span class="btn btn-primary" style="align-self:flex-start;">Open Sundry Creditors &rarr;</span>
       </a>
 
       <a class="hub-card" href="receivable.html">
         <div>
-          <span class="hub-tag">Module 02</span>
+          <span class="hub-tag">Module 02 • Sundry Debtors</span>
           <h2>Outstanding Receivable</h2>
-          <p>Sundry Debtors party-wise ledger balances, net pending collections, and credit exposure tracking.</p>
+          <p>Exported from <em>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Debtors</em>.</p>
         </div>
-        <span class="btn btn-primary" style="align-self:flex-start;">Open Receivable Report &rarr;</span>
+        <span class="btn btn-primary" style="align-self:flex-start;">Open Sundry Debtors &rarr;</span>
       </a>
 
       <a class="hub-card" href="stock.html">
         <div>
-          <span class="hub-tag">Module 03</span>
+          <span class="hub-tag">Module 03 • Inventory</span>
           <h2>Stock in Hand</h2>
           <p>Closing inventory valuation, item quantities, units, average rates, and low/zero stock alerts.</p>
         </div>
@@ -506,7 +506,7 @@ tbody tr:hover { background: #f8fafc; }
 
       <a class="hub-card" href="receivable-bills.html">
         <div>
-          <span class="hub-tag">Module 04</span>
+          <span class="hub-tag">Module 04 • Bills Aging</span>
           <h2>Outstanding Receivable by Bill</h2>
           <p>Invoice-level Tally Bills Receivable aging with Ref No., Bill Date, Due Date, and Overdue Days.</p>
         </div>
@@ -515,11 +515,11 @@ tbody tr:hover { background: #f8fafc; }
     </div>
 
     <section class="guide-box">
-      <h3>How to Export from Tally &amp; Deploy to GitHub Pages</h3>
+      <h3>Tally Group Outstandings Export Path</h3>
       <ol>
-        <li><strong>Export from Tally Prime / ERP 9:</strong> Open your report, press <code>Alt + E</code> (Export), set format to <strong>Excel (Spreadsheet)</strong> or <strong>CSV</strong>, and save.</li>
-        <li><strong>Upload to GitHub Root:</strong> Upload just the 5 <code>.html</code> files (<code>index.html</code>, <code>payable.html</code>, <code>receivable.html</code>, <code>stock.html</code>, <code>receivable-bills.html</code>) directly to your repository root. All CSS and JavaScript are built right inside each file.</li>
-        <li><strong>Enable GitHub Pages:</strong> Open <strong>Settings &rarr; Pages</strong>, select branch <code>main</code> and folder <code>/ (root)</code>, and click <strong>Save</strong>.</li>
+        <li><strong>Sundry Creditors (Payable):</strong> Go to <code>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Creditors</code>, press <code>Alt + E</code> (or <code>Ctrl + E</code>), select <strong>Excel (Spreadsheet)</strong>, export, and upload to <code>payable.html</code>.</li>
+        <li><strong>Sundry Debtors (Receivable):</strong> Go to <code>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Debtors</code>, export to <strong>Excel (Spreadsheet)</strong>, and upload to <code>receivable.html</code>.</li>
+        <li><strong>Deploy to GitHub Pages:</strong> Upload all 5 <code>.html</code> files to your repository root and enable GitHub Pages under <strong>Settings &rarr; Pages</strong>.</li>
       </ol>
     </section>
   </main>
