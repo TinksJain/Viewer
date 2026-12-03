@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock in Hand — Tally Dashboard</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-badge">Tally ERP</span>
+      <span>Operations & Accounts Portal</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="">Overview</a>
+      <a href="payable.html" class="">1. Outstanding Payable</a>
+      <a href="receivable.html" class="">2. Outstanding Receivable</a>
+      <a href="stock.html" class="active">3. Stock in Hand</a>
+      <a href="receivable-bills.html" class="">4. Receivable by Bill</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Stock in Hand</h1>
+        <p>Closing inventory quantities, rates, and valuation exported from Tally Stock Summary.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="loadSampleBtn">Load Sample Tally Data</button>
+        <button type="button" class="btn btn-primary" id="exportCsvBtn">Export Filtered CSV</button>
+      </div>
+    </div>
+
+    <div class="upload-bar" id="uploadBar">
+      <div class="upload-info">
+        <strong>Upload Tally Excel or CSV Export (.xlsx, .xls, .csv)</strong>
+        <span>Drag &amp; drop your exported Tally report here, or choose a file. Automatically skips Tally title rows.</span>
+      </div>
+      <div class="upload-controls">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
+        <div class="control-group">
+          <label for="sheetSelect">Sheet:</label>
+          <select id="sheetSelect"><option value="">Default</option></select>
+        </div>
+        <div class="control-group">
+          <label for="headerRowInput">Header Row:</label>
+          <input type="number" id="headerRowInput" min="1" max="50" value="1" style="width:62px;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-banner" id="metaBanner"></div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card primary">
+        <div class="kpi-label">Total Stock Value</div>
+        <div class="kpi-value" id="kpiStockValue">₹0.00</div>
+        <div class="kpi-sub" id="kpiSkuCount">0 active stock items</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Closing Units</div>
+        <div class="kpi-value" id="kpiTotalQty">0</div>
+        <div class="kpi-sub">Combined quantity across filtered items</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Low / Zero Stock SKUs</div>
+        <div class="kpi-value" id="kpiLowStock">0</div>
+        <div class="kpi-sub">Items with closing qty &le; 10</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-label">Highest Value Item</div>
+        <div class="kpi-value" id="kpiTopStockVal">₹0.00</div>
+        <div class="kpi-sub" id="kpiTopStockName">-</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search by party name, reference, group, or item..." />
+      </div>
+      <div class="filters">
+        <span style="font-size:0.82rem;color:var(--muted);">Stock Filter:</span>
+        <select id="primaryFilter">
+          <option value="all">All Records</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="item">Stock Item Name &#8597;</th>
+            <th data-sort="group">Brand / Group &#8597;</th>
+            <th data-sort="qty" class="num">Closing Qty &#8597;</th>
+            <th data-sort="unit">Unit &#8597;</th>
+            <th data-sort="rate" class="num">Avg Rate &#8597;</th>
+            <th data-sort="value" class="num">Closing Value &#8597;</th>
+            <th data-sort="stockStatus">Availability &#8597;</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="table-footer">
+        <span id="rowCount">Showing 0 records</span>
+        <div class="pagination">
+          <button type="button" class="btn" id="prevPage">&larr; Prev</button>
+          <span id="pageInfo">Page 1 of 1</span>
+          <button type="button" class="btn" id="nextPage">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/tally-engine.js"></script>
+  <script>
+    TallyEngine.initDashboard({
+      headerKeywords: ['particulars', 'item', 'stock', 'quantity', 'qty', 'rate', 'value', 'closing'],
+      defaultSortKey: 'value',
+      defaultSortDir: 'desc',
+      colCount: 7,
+      exportFilename: 'tally-stock-in-hand.csv',
+      sampleSheetName: 'Stock Summary',
+      sampleAOA: [
+        ['The House of Cables and Wires Pvt Ltd'],
+        ['Stock Summary — Closing Stock in Hand'],
+        ['As at 2-Dec-2026'],
+        ['Particulars', 'Stock Group', 'Closing Quantity', 'Rate', 'Closing Value'],
+        ['Polycab 4C x 185 Sq.mm XLPE Armoured Cable', 'Polycab HT/LT Cables', '1,450 Mtrs', '1,840.00', '26,68,000.00'],
+        ['KEI 3.5C x 240 Sq.mm Aluminium Armoured Cable', 'KEI Cables', '980 Mtrs', '1,520.00', '14,89,600.00'],
+        ['Finolex / RR 2.5 Sq.mm FR PVC House Wire (90m)', 'Building Wires', '420 Coils', '2,180.00', '9,15,600.00'],
+        ['Lauritz Knudsen 400A 4P MCCB (DN3-400N)', 'Switchgear', '34 Nos', '14,850.00', '5,04,900.00'],
+        ['Schneider Acti9 32A SPN MCB C-Curve', 'Switchgear', '610 Nos', '315.00', '1,92,150.00'],
+        ['Legrand Myrius 6M Modular Plate + Switches', 'Wiring Accessories', '285 Sets', '640.00', '1,82,400.00'],
+        ['Havells 150W LED Highbay Industrial Luminaire', 'Industrial Lighting', '8 Nos', '6,450.00', '51,600.00'],
+        ['Dowells Copper Tubular Cable Lugs 185 Sq.mm', 'Cable Accessories', '0 Nos', '145.00', '0.00'],
+        ['Grand Total', '', '', '', '60,04,250.00']
+      ],
+      mapRows(headers, rows, u) {
+        const idxItem = u.findCol(headers, ['particulars', 'item name', 'stock item', 'item', 'name']);
+        const idxGroup = u.findCol(headers, ['group', 'category', 'brand', 'under']);
+        const idxQty = u.findCol(headers, ['closing quantity', 'closing qty', 'quantity', 'qty', 'balance qty']);
+        const idxUnit = u.findCol(headers, ['unit', 'uom']);
+        const idxRate = u.findCol(headers, ['rate', 'avg rate', 'price']);
+        const idxVal = u.findCol(headers, ['closing value', 'value', 'amount', 'total']);
+
+        return rows
+          .filter(r => !u.isSummaryRow(r))
+          .map(r => {
+            const item = String(r[idxItem !== -1 ? idxItem : 0] || '').trim();
+            if (!item) return null;
+            const group = idxGroup !== -1 ? String(r[idxGroup] || '').trim() : 'General Stock';
+            const qtyParsed = idxQty !== -1 ? u.parseQuantity(r[idxQty]) : { qty: 0, unit: '' };
+            const unit = idxUnit !== -1 && r[idxUnit] ? String(r[idxUnit]).trim() : (qtyParsed.unit || 'Nos');
+            const rate = idxRate !== -1 ? u.parseAmount(r[idxRate]).value : 0;
+            let value = idxVal !== -1 ? u.parseAmount(r[idxVal]).value : 0;
+            if (!value && qtyParsed.qty && rate) value = qtyParsed.qty * rate;
+            const computedRate = rate || (qtyParsed.qty > 0 ? value / qtyParsed.qty : 0);
+
+            let stockStatus = 'In Stock';
+            if (qtyParsed.qty <= 0) stockStatus = 'Out of Stock';
+            else if (qtyParsed.qty <= 10) stockStatus = 'Low Stock';
+
+            return {
+              item,
+              group: group || 'General Stock',
+              qty: qtyParsed.qty,
+              unit,
+              rate: computedRate,
+              value,
+              stockStatus
+            };
+          })
+          .filter(Boolean);
+      },
+      getFilterOptions(records) {
+        const groups = [...new Set(records.map(r => r.group))].sort();
+        return [
+          { value: 'all', label: 'All Stock Items' },
+          { value: 'instock', label: 'In Stock (> 10)' },
+          { value: 'low', label: 'Low Stock (1 - 10)' },
+          { value: 'zero', label: 'Out of Stock (0)' },
+          ...groups.map(g => ({ value: 'grp:' + g, label: 'Group: ' + g }))
+        ];
+      },
+      filterRecord(rec, filterVal) {
+        if (filterVal === 'instock') return rec.qty > 10;
+        if (filterVal === 'low') return rec.qty > 0 && rec.qty <= 10;
+        if (filterVal === 'zero') return rec.qty <= 0;
+        if (filterVal.startsWith('grp:')) return rec.group === filterVal.slice(4);
+        return true;
+      },
+      searchFields(rec) {
+        return [rec.item, rec.group, rec.unit, rec.stockStatus];
+      },
+      renderKPIs(filtered, all, u) {
+        const totalVal = filtered.reduce((s, r) => s + r.value, 0);
+        const totalQty = filtered.reduce((s, r) => s + r.qty, 0);
+        const lowCount = filtered.filter(r => r.qty <= 10).length;
+        const top = [...filtered].sort((a, b) => b.value - a.value)[0];
+
+        document.getElementById('kpiStockValue').textContent = u.formatINR(totalVal);
+        document.getElementById('kpiSkuCount').textContent = `${filtered.length} stock items listed`;
+        document.getElementById('kpiTotalQty').textContent = u.formatNum(totalQty);
+        document.getElementById('kpiLowStock').textContent = String(lowCount);
+        document.getElementById('kpiTopStockVal').textContent = top ? u.formatINR(top.value) : '₹0.00';
+        document.getElementById('kpiTopStockName').textContent = top ? top.item : '-';
+      },
+      renderRow(rec, u) {
+        const badgeClass = rec.qty <= 0
+          ? 'badge-danger'
+          : (rec.qty <= 10 ? 'badge-warn' : 'badge-success');
+        return `<tr>
+          <td><strong>${rec.item}</strong></td>
+          <td>${rec.group}</td>
+          <td class="num"><strong>${u.formatNum(rec.qty)}</strong></td>
+          <td>${rec.unit}</td>
+          <td class="num">${u.formatINR(rec.rate)}</td>
+          <td class="num"><strong>${u.formatINR(rec.value)}</strong></td>
+          <td><span class="badge ${badgeClass}">${rec.stockStatus}</span></td>
+        </tr>`;
+      },
+      getExportData(filtered) {
+        return {
+          headers: ['Stock Item', 'Group', 'Closing Qty', 'Unit', 'Avg Rate', 'Closing Value', 'Availability'],
+          rows: filtered.map(r => [r.item, r.group, r.qty, r.unit, r.rate.toFixed(2), r.value.toFixed(2), r.stockStatus])
+        };
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tally ERP Reports Dashboard</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <style>
+    .cards-hub {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1.25rem;
+    }
+    .hub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .hub-card h2 { font-size: 1.1rem; margin-bottom: 0.35rem; }
+    .hub-card p { font-size: 0.86rem; color: var(--muted); }
+    .hub-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      margin-bottom: 0.5rem;
+    }
+    .guide-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      margin-top: 1.75rem;
+      font-size: 0.88rem;
+    }
+    .guide-box h3 { font-size: 1rem; margin-bottom: 0.6rem; }
+    .guide-box ol { padding-left: 1.25rem; color: #334155; }
+    .guide-box li { margin-bottom: 0.35rem; }
+    code {
+      background: var(--surface-alt);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-badge">Tally ERP</span>
+      <span>Operations & Accounts Portal</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Overview</a>
+      <a href="payable.html" class="">1. Outstanding Payable</a>
+      <a href="receivable.html" class="">2. Outstanding Receivable</a>
+      <a href="stock.html" class="">3. Stock in Hand</a>
+      <a href="receivable-bills.html" class="">4. Receivable by Bill</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Tally Excel / CSV Reporting Suite</h1>
+        <p>Client-side static web portal for daily Tally ERP exports — zero backend required, ready for GitHub Pages.</p>
+      </div>
+    </div>
+
+    <div class="cards-hub">
+      <a class="hub-card" href="payable.html">
+        <div>
+          <span class="hub-tag">Module 01</span>
+          <h2>Outstanding Payable</h2>
+          <p>Sundry Creditors summary with pending balances, overdue bucket breakdown, and vendor search.</p>
+        </div>
+        <span class="btn btn-primary" style="align-self:flex-start;">Open Payable Report &rarr;</span>
+      </a>
+
+      <a class="hub-card" href="receivable.html">
+        <div>
+          <span class="hub-tag">Module 02</span>
+          <h2>Outstanding Receivable</h2>
+          <p>Sundry Debtors party-wise ledger balances, net pending collections, and credit exposure tracking.</p>
+        </div>
+        <span class="btn btn-primary" style="align-self:flex-start;">Open Receivable Report &rarr;</span>
+      </a>
+
+      <a class="hub-card" href="stock.html">
+        <div>
+          <span class="hub-tag">Module 03</span>
+          <h2>Stock in Hand</h2>
+          <p>Closing inventory valuation, item quantities, units, average rates, and low/zero stock alerts.</p>
+        </div>
+        <span class="btn btn-primary" style="align-self:flex-start;">Open Stock Summary &rarr;</span>
+      </a>
+
+      <a class="hub-card" href="receivable-bills.html">
+        <div>
+          <span class="hub-tag">Module 04</span>
+          <h2>Outstanding Receivable by Bill</h2>
+          <p>Invoice-level Tally Bills Receivable aging with Ref No., Bill Date, Due Date, and Overdue Days.</p>
+        </div>
+        <span class="btn btn-primary" style="align-self:flex-start;">Open Bill-Wise Aging &rarr;</span>
+      </a>
+    </div>
+
+    <section class="guide-box">
+      <h3>How to Export from Tally &amp; Deploy to GitHub Pages</h3>
+      <ol>
+        <li><strong>Export from Tally Prime / ERP 9:</strong> Open the report (e.g. <em>Display More Reports &rarr; Statements of Accounts &rarr; Outstandings &rarr; Receivables / Payables / Ledger</em> or <em>Stock Summary</em>), press <code>Alt + E</code> (Export), set format to <strong>Excel (Spreadsheet)</strong> or <strong>CSV</strong>, and save.</li>
+        <li><strong>Load in Browser:</strong> Open any of the 4 pages above and drop your exported <code>.xlsx</code> or <code>.csv</code> file. All parsing runs 100% locally in your browser via SheetJS—no accounting data leaves your device.</li>
+        <li><strong>Deploy to GitHub Pages:</strong> Push all files in this folder to a GitHub repository, open <strong>Settings &rarr; Pages</strong>, select your branch (<code>main</code>) and folder (<code>/ (root)</code>), and click <strong>Save</strong>.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

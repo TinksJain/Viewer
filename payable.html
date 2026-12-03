@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outstanding Payable — Tally Dashboard</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-badge">Tally ERP</span>
+      <span>Operations & Accounts Portal</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="">Overview</a>
+      <a href="payable.html" class="active">1. Outstanding Payable</a>
+      <a href="receivable.html" class="">2. Outstanding Receivable</a>
+      <a href="stock.html" class="">3. Stock in Hand</a>
+      <a href="receivable-bills.html" class="">4. Receivable by Bill</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Outstanding Payable</h1>
+        <p>Sundry Creditors & supplier balances exported from Tally Outstandings / Group Summary.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="loadSampleBtn">Load Sample Tally Data</button>
+        <button type="button" class="btn btn-primary" id="exportCsvBtn">Export Filtered CSV</button>
+      </div>
+    </div>
+
+    <div class="upload-bar" id="uploadBar">
+      <div class="upload-info">
+        <strong>Upload Tally Excel or CSV Export (.xlsx, .xls, .csv)</strong>
+        <span>Drag &amp; drop your exported Tally report here, or choose a file. Automatically skips Tally title rows.</span>
+      </div>
+      <div class="upload-controls">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
+        <div class="control-group">
+          <label for="sheetSelect">Sheet:</label>
+          <select id="sheetSelect"><option value="">Default</option></select>
+        </div>
+        <div class="control-group">
+          <label for="headerRowInput">Header Row:</label>
+          <input type="number" id="headerRowInput" min="1" max="50" value="1" style="width:62px;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-banner" id="metaBanner"></div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card danger">
+        <div class="kpi-label">Total Payable (Cr)</div>
+        <div class="kpi-value" id="kpiTotalPayable">₹0.00</div>
+        <div class="kpi-sub" id="kpiCreditorCount">0 suppliers with credit balance</div>
+      </div>
+      <div class="kpi-card primary">
+        <div class="kpi-label">Advance / Debit Bal (Dr)</div>
+        <div class="kpi-value" id="kpiAdvance">₹0.00</div>
+        <div class="kpi-sub">Supplier advances &amp; debit notes</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Payable Position</div>
+        <div class="kpi-value" id="kpiNetPayable">₹0.00</div>
+        <div class="kpi-sub">Payable minus advances</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Largest Supplier Due</div>
+        <div class="kpi-value" id="kpiTopVendor">₹0.00</div>
+        <div class="kpi-sub" id="kpiTopVendorName">-</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search by party name, reference, group, or item..." />
+      </div>
+      <div class="filters">
+        <span style="font-size:0.82rem;color:var(--muted);">Filter:</span>
+        <select id="primaryFilter">
+          <option value="all">All Records</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="party">Party / Supplier Name &#8597;</th>
+            <th data-sort="group">Group / Category &#8597;</th>
+            <th data-sort="opening" class="num">Opening Bal &#8597;</th>
+            <th data-sort="pending" class="num">Pending / Closing &#8597;</th>
+            <th data-sort="side">Dr/Cr &#8597;</th>
+            <th data-sort="status">Status &#8597;</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="table-footer">
+        <span id="rowCount">Showing 0 records</span>
+        <div class="pagination">
+          <button type="button" class="btn" id="prevPage">&larr; Prev</button>
+          <span id="pageInfo">Page 1 of 1</span>
+          <button type="button" class="btn" id="nextPage">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/tally-engine.js"></script>
+  <script>
+    TallyEngine.initDashboard({
+      headerKeywords: ['particulars', 'party', 'ledger', 'creditor', 'supplier', 'pending', 'closing', 'balance', 'credit'],
+      defaultSortKey: 'payableAmt',
+      defaultSortDir: 'desc',
+      colCount: 6,
+      exportFilename: 'tally-outstanding-payable.csv',
+      sampleSheetName: 'Payables',
+      sampleAOA: [
+        ['The House of Cables and Wires Pvt Ltd'],
+        ['Sundry Creditors - Outstanding Payable Summary'],
+        ['1-Apr-2026 to 2-Dec-2026'],
+        ['Particulars', 'Group', 'Opening Balance', 'Pending Amount', 'Dr/Cr'],
+        ['Polycab India Ltd', 'Sundry Creditors - Cables', '12,40,000.00 Cr', '18,65,400.00 Cr', 'Cr'],
+        ['KEI Industries Limited', 'Sundry Creditors - Cables', '8,15,000.00 Cr', '11,42,850.00 Cr', 'Cr'],
+        ['Havells India Ltd', 'Sundry Creditors - Switchgear', '4,50,000.00 Cr', '6,89,200.00 Cr', 'Cr'],
+        ['Lauritz Knudsen Electricals', 'Sundry Creditors - Switchgear', '3,20,000.00 Cr', '5,14,750.00 Cr', 'Cr'],
+        ['Legrand India Pvt Ltd', 'Sundry Creditors - Switchgear', '2,10,000.00 Cr', '3,48,900.00 Cr', 'Cr'],
+        ['RR Kabel Limited', 'Sundry Creditors - Wires', '5,60,000.00 Cr', '4,92,100.00 Cr', 'Cr'],
+        ['Dowells Electricals', 'Sundry Creditors - Accessories', '45,000.00 Dr', '32,500.00 Dr', 'Dr'],
+        ['Orbit Wires & Cables', 'Sundry Creditors - Wires', '1,85,000.00 Cr', '2,74,600.00 Cr', 'Cr'],
+        ['Grand Total', '', '', '52,95,300.00 Cr', 'Cr']
+      ],
+      mapRows(headers, rows, u) {
+        const idxParty = u.findCol(headers, ['particulars', 'party name', 'party', 'ledger', 'supplier', 'name']);
+        const idxGroup = u.findCol(headers, ['group', 'parent', 'category', 'under']);
+        const idxOpen = u.findCol(headers, ['opening']);
+        const idxPending = u.findCol(headers, ['pending', 'closing', 'balance', 'net']);
+        const idxCredit = u.findCol(headers, ['credit']);
+        const idxDebit = u.findCol(headers, ['debit']);
+        const idxSide = u.findCol(headers, ['dr/cr', 'type']);
+
+        return rows
+          .filter(r => !u.isSummaryRow(r))
+          .map(r => {
+            const party = String(r[idxParty !== -1 ? idxParty : 0] || '').trim();
+            if (!party) return null;
+            const group = idxGroup !== -1 ? String(r[idxGroup] || '').trim() : 'Sundry Creditors';
+            const openParsed = idxOpen !== -1 ? u.parseAmount(r[idxOpen]) : { value: 0, side: '' };
+
+            let pending = 0;
+            let side = idxSide !== -1 ? String(r[idxSide] || '').trim() : '';
+
+            if (idxPending !== -1) {
+              const p = u.parseAmount(r[idxPending]);
+              pending = p.value;
+              if (!side) side = p.side || 'Cr';
+            } else if (idxCredit !== -1 || idxDebit !== -1) {
+              const cr = idxCredit !== -1 ? u.parseAmount(r[idxCredit]).value : 0;
+              const dr = idxDebit !== -1 ? u.parseAmount(r[idxDebit]).value : 0;
+              if (cr >= dr) { pending = cr - dr; side = 'Cr'; }
+              else { pending = dr - cr; side = 'Dr'; }
+            }
+
+            const isDr = /^dr/i.test(side);
+            return {
+              party,
+              group: group || 'Sundry Creditors',
+              opening: openParsed.value,
+              pending,
+              side: isDr ? 'Dr' : 'Cr',
+              payableAmt: isDr ? 0 : pending,
+              advanceAmt: isDr ? pending : 0,
+              status: isDr ? 'Advance Paid' : (pending >= 500000 ? 'High Payable' : 'Payable')
+            };
+          })
+          .filter(Boolean);
+      },
+      getFilterOptions(records) {
+        const groups = [...new Set(records.map(r => r.group))].sort();
+        return [
+          { value: 'all', label: 'All Payables & Advances' },
+          { value: 'cr', label: 'Payable Only (Cr)' },
+          { value: 'dr', label: 'Advances Only (Dr)' },
+          ...groups.map(g => ({ value: 'grp:' + g, label: 'Group: ' + g }))
+        ];
+      },
+      filterRecord(rec, filterVal) {
+        if (filterVal === 'cr') return rec.side === 'Cr';
+        if (filterVal === 'dr') return rec.side === 'Dr';
+        if (filterVal.startsWith('grp:')) return rec.group === filterVal.slice(4);
+        return true;
+      },
+      searchFields(rec) {
+        return [rec.party, rec.group, rec.status];
+      },
+      renderKPIs(filtered, all, u) {
+        const totalCr = filtered.reduce((s, r) => s + r.payableAmt, 0);
+        const totalDr = filtered.reduce((s, r) => s + r.advanceAmt, 0);
+        const crCount = filtered.filter(r => r.payableAmt > 0).length;
+        const top = [...filtered].sort((a, b) => b.payableAmt - a.payableAmt)[0];
+
+        document.getElementById('kpiTotalPayable').textContent = u.formatINR(totalCr);
+        document.getElementById('kpiCreditorCount').textContent = `${crCount} suppliers with payable balance`;
+        document.getElementById('kpiAdvance').textContent = u.formatINR(totalDr);
+        document.getElementById('kpiNetPayable').textContent = u.formatINR(totalCr - totalDr);
+        document.getElementById('kpiTopVendor').textContent = top ? u.formatINR(top.payableAmt) : '₹0.00';
+        document.getElementById('kpiTopVendorName').textContent = top ? top.party : '-';
+      },
+      renderRow(rec, u) {
+        const badgeClass = rec.side === 'Dr'
+          ? 'badge-success'
+          : (rec.pending >= 500000 ? 'badge-danger' : 'badge-warn');
+        return `<tr>
+          <td><strong>${rec.party}</strong></td>
+          <td>${rec.group}</td>
+          <td class="num">${u.formatINR(rec.opening)}</td>
+          <td class="num"><strong>${u.formatINR(rec.pending)}</strong></td>
+          <td><span class="badge badge-neutral">${rec.side}</span></td>
+          <td><span class="badge ${badgeClass}">${rec.status}</span></td>
+        </tr>`;
+      },
+      getExportData(filtered) {
+        return {
+          headers: ['Party Name', 'Group', 'Opening Balance', 'Pending Balance', 'Dr/Cr', 'Status'],
+          rows: filtered.map(r => [r.party, r.group, r.opening, r.pending, r.side, r.status])
+        };
+      }
+    });
+  </script>
+</body>
+</html>

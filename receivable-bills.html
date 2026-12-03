@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outstanding Receivable by Bill — Tally Dashboard</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-badge">Tally ERP</span>
+      <span>Operations & Accounts Portal</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="">Overview</a>
+      <a href="payable.html" class="">1. Outstanding Payable</a>
+      <a href="receivable.html" class="">2. Outstanding Receivable</a>
+      <a href="stock.html" class="">3. Stock in Hand</a>
+      <a href="receivable-bills.html" class="active">4. Receivable by Bill</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="page-header">
+      <div class="page-title">
+        <h1>Outstanding Receivable by Bill</h1>
+        <p>Invoice-level Bills Receivable aging exported from Tally Statements of Accounts → Outstandings → Receivables.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="loadSampleBtn">Load Sample Tally Data</button>
+        <button type="button" class="btn btn-primary" id="exportCsvBtn">Export Filtered CSV</button>
+      </div>
+    </div>
+
+    <div class="upload-bar" id="uploadBar">
+      <div class="upload-info">
+        <strong>Upload Tally Excel or CSV Export (.xlsx, .xls, .csv)</strong>
+        <span>Drag &amp; drop your exported Tally report here, or choose a file. Automatically skips Tally title rows.</span>
+      </div>
+      <div class="upload-controls">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
+        <div class="control-group">
+          <label for="sheetSelect">Sheet:</label>
+          <select id="sheetSelect"><option value="">Default</option></select>
+        </div>
+        <div class="control-group">
+          <label for="headerRowInput">Header Row:</label>
+          <input type="number" id="headerRowInput" min="1" max="50" value="1" style="width:62px;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-banner" id="metaBanner"></div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card primary">
+        <div class="kpi-label">Total Pending Bills</div>
+        <div class="kpi-value" id="kpiBillsTotal">₹0.00</div>
+        <div class="kpi-sub" id="kpiBillsCount">0 open invoices</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Overdue Amount (&gt; Due Date)</div>
+        <div class="kpi-value" id="kpiOverdueAmt">₹0.00</div>
+        <div class="kpi-sub" id="kpiOverdueCount">0 overdue bills</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Critical Aging (60+ Days)</div>
+        <div class="kpi-value" id="kpiCriticalAmt">₹0.00</div>
+        <div class="kpi-sub">Immediate collection priority</div>
+      </div>
+      <div class="kpi-card success">
+        <div class="kpi-label">Not Yet Due</div>
+        <div class="kpi-value" id="kpiNotDueAmt">₹0.00</div>
+        <div class="kpi-sub">Within credit terms</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search by party name, reference, group, or item..." />
+      </div>
+      <div class="filters">
+        <span style="font-size:0.82rem;color:var(--muted);">Aging Bucket:</span>
+        <select id="primaryFilter">
+          <option value="all">All Records</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="billDate">Bill Date &#8597;</th>
+            <th data-sort="refNo">Ref / Invoice No &#8597;</th>
+            <th data-sort="party">Party Name &#8597;</th>
+            <th data-sort="dueDate">Due On &#8597;</th>
+            <th data-sort="overdueDays" class="num">Overdue Days &#8597;</th>
+            <th data-sort="pending" class="num">Pending Amount &#8597;</th>
+            <th data-sort="bucket">Aging Status &#8597;</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="table-footer">
+        <span id="rowCount">Showing 0 records</span>
+        <div class="pagination">
+          <button type="button" class="btn" id="prevPage">&larr; Prev</button>
+          <span id="pageInfo">Page 1 of 1</span>
+          <button type="button" class="btn" id="nextPage">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/tally-engine.js"></script>
+  <script>
+    TallyEngine.initDashboard({
+      headerKeywords: ['date', 'ref', 'invoice', 'bill', 'party', 'pending', 'due', 'overdue', 'days'],
+      defaultSortKey: 'overdueDays',
+      defaultSortDir: 'desc',
+      colCount: 7,
+      exportFilename: 'tally-receivable-by-bill.csv',
+      sampleSheetName: 'Bills Receivable',
+      sampleAOA: [
+        ['The House of Cables and Wires Pvt Ltd'],
+        ['Bills Receivable — Invoice-Wise Outstanding'],
+        ['As at 2-Dec-2026'],
+        ['Date', 'Ref. No.', 'Party's Name', 'Pending Amount', 'Due on', 'Overdue by days'],
+        ['14-Aug-2026', 'HOC/26-27/0412', 'Sri Balaji Electrical Contractors', '2,48,500.00 Dr', '13-Sep-2026', 80],
+        ['02-Sep-2026', 'HOC/26-27/0489', 'Larsen & Toubro Construction - Chennai', '6,45,000.00 Dr', '02-Oct-2026', 61],
+        ['19-Sep-2026', 'HOC/26-27/0534', 'Madambakkam Infra & Power Works', '3,84,250.00 Dr', '19-Oct-2026', 44],
+        ['05-Oct-2026', 'HOC/26-27/0601', 'Tata Projects Limited - Site Office', '5,90,400.00 Dr', '04-Nov-2026', 28],
+        ['21-Oct-2026', 'HOC/26-27/0658', 'Southern Switchgear & Panels', '3,12,000.00 Dr', '20-Nov-2026', 12],
+        ['08-Nov-2026', 'HOC/26-27/0710', 'Larsen & Toubro Construction - Chennai', '7,80,600.00 Dr', '08-Dec-2026', 0],
+        ['18-Nov-2026', 'HOC/26-27/0742', 'Kaveri Industrial Automation', '2,76,500.00 Dr', '18-Dec-2026', 0],
+        ['26-Nov-2026', 'HOC/26-27/0779', 'Apex Engineering Services', '1,89,300.00 Dr', '26-Dec-2026', 0],
+        ['Grand Total', '', '', '34,26,550.00 Dr', '', '']
+      ],
+      mapRows(headers, rows, u) {
+        const idxDate = u.findCol(headers, ['date', 'bill date', 'inv date']);
+        const idxRef = u.findCol(headers, ['ref', 'invoice', 'bill no', 'voucher']);
+        const idxParty = u.findCol(headers, ['party', 'particulars', 'customer', 'ledger', 'name']);
+        const idxPending = u.findCol(headers, ['pending', 'balance', 'closing', 'amount']);
+        const idxDue = u.findCol(headers, ['due on', 'due date', 'due']);
+        const idxOverdue = u.findCol(headers, ['overdue', 'days', 'age']);
+
+        let lastParty = '';
+        return rows
+          .filter(r => !u.isSummaryRow(r))
+          .map(r => {
+            const refNo = idxRef !== -1 ? String(r[idxRef] || '').trim() : '';
+            let party = idxParty !== -1 ? String(r[idxParty] || '').trim() : '';
+            // Tally grouped bill exports sometimes place Party Name on a header row and leave it blank on subsequent bill rows
+            if (party && !refNo && idxPending !== -1 && !r[idxPending]) {
+              lastParty = party;
+              return null;
+            }
+            if (!party && lastParty) party = lastParty;
+            else if (party) lastParty = party;
+
+            const pending = idxPending !== -1 ? u.parseAmount(r[idxPending]).value : 0;
+            if (!refNo && !pending) return null;
+
+            const billDate = idxDate !== -1 ? u.parseTallyDate(r[idxDate]) : null;
+            const dueDate = idxDue !== -1 ? u.parseTallyDate(r[idxDue]) : null;
+
+            let overdueDays = 0;
+            if (idxOverdue !== -1 && r[idxOverdue] !== '') {
+              overdueDays = Math.max(0, parseInt(String(r[idxOverdue]).replace(/[^0-9-]/g, ''), 10) || 0);
+            } else if (dueDate) {
+              const diff = u.daysOverdue(dueDate);
+              overdueDays = diff > 0 ? diff : 0;
+            }
+
+            let bucket = 'Not Due';
+            if (overdueDays > 60) bucket = '60+ Days';
+            else if (overdueDays > 30) bucket = '31-60 Days';
+            else if (overdueDays > 0) bucket = '1-30 Days';
+
+            return {
+              billDate,
+              billDateStr: u.formatDate(billDate),
+              refNo: refNo || '-',
+              party: party || 'Unknown Party',
+              dueDate,
+              dueDateStr: u.formatDate(dueDate),
+              overdueDays,
+              pending,
+              bucket
+            };
+          })
+          .filter(Boolean);
+      },
+      getFilterOptions() {
+        return [
+          { value: 'all', label: 'All Bills' },
+          { value: 'overdue', label: 'All Overdue Bills (> 0 Days)' },
+          { value: '60+', label: 'Critical: 60+ Days Overdue' },
+          { value: '31-60', label: '31 - 60 Days Overdue' },
+          { value: '1-30', label: '1 - 30 Days Overdue' },
+          { value: 'notdue', label: 'Not Yet Due' }
+        ];
+      },
+      filterRecord(rec, filterVal) {
+        if (filterVal === 'overdue') return rec.overdueDays > 0;
+        if (filterVal === '60+') return rec.overdueDays > 60;
+        if (filterVal === '31-60') return rec.overdueDays >= 31 && rec.overdueDays <= 60;
+        if (filterVal === '1-30') return rec.overdueDays >= 1 && rec.overdueDays <= 30;
+        if (filterVal === 'notdue') return rec.overdueDays === 0;
+        return true;
+      },
+      searchFields(rec) {
+        return [rec.refNo, rec.party, rec.billDateStr, rec.dueDateStr, rec.bucket];
+      },
+      renderKPIs(filtered, all, u) {
+        const total = filtered.reduce((s, r) => s + r.pending, 0);
+        const overdueList = filtered.filter(r => r.overdueDays > 0);
+        const overdueAmt = overdueList.reduce((s, r) => s + r.pending, 0);
+        const criticalAmt = filtered.filter(r => r.overdueDays > 60).reduce((s, r) => s + r.pending, 0);
+        const notDueAmt = filtered.filter(r => r.overdueDays === 0).reduce((s, r) => s + r.pending, 0);
+
+        document.getElementById('kpiBillsTotal').textContent = u.formatINR(total);
+        document.getElementById('kpiBillsCount').textContent = `${filtered.length} pending invoices`;
+        document.getElementById('kpiOverdueAmt').textContent = u.formatINR(overdueAmt);
+        document.getElementById('kpiOverdueCount').textContent = `${overdueList.length} overdue bills`;
+        document.getElementById('kpiCriticalAmt').textContent = u.formatINR(criticalAmt);
+        document.getElementById('kpiNotDueAmt').textContent = u.formatINR(notDueAmt);
+      },
+      renderRow(rec, u) {
+        const badgeClass = rec.overdueDays > 60
+          ? 'badge-danger'
+          : (rec.overdueDays > 0 ? 'badge-warn' : 'badge-success');
+        return `<tr>
+          <td>${rec.billDateStr}</td>
+          <td><strong>${rec.refNo}</strong></td>
+          <td>${rec.party}</td>
+          <td>${rec.dueDateStr}</td>
+          <td class="num">${rec.overdueDays > 0 ? rec.overdueDays + ' d' : '-'}</td>
+          <td class="num"><strong>${u.formatINR(rec.pending)}</strong></td>
+          <td><span class="badge ${badgeClass}">${rec.bucket}</span></td>
+        </tr>`;
+      },
+      getExportData(filtered) {
+        return {
+          headers: ['Bill Date', 'Ref No', 'Party Name', 'Due Date', 'Overdue Days', 'Pending Amount', 'Aging Status'],
+          rows: filtered.map(r => [r.billDateStr, r.refNo, r.party, r.dueDateStr, r.overdueDays, r.pending.toFixed(2), r.bucket])
+        };
+      }
+    });
+  </script>
+</body>
+</html>
