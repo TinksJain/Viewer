@@ -4,14 +4,412 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Outstanding Receivable by Bill — Tally Dashboard</title>
-  <link rel="stylesheet" href="assets/style.css" />
+  <style>
+/* Shared styles for Tally Dashboard */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #1e40af;
+  --primary-light: #eff6ff;
+  --accent: #0f766e;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --success: #15803d;
+  --success-bg: #f0fdf4;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.navbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.brand-badge {
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.nav-links a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.nav-links a.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-title h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-title p {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 0.15rem;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.55rem 0.95rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover { background: var(--surface-alt); }
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover { background: #1d4ed8; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
+  margin-bottom: 0.85rem;
+}
+
+.status-pill.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.upload-bar {
+  background: var(--surface);
+  border: 1.5px dashed #94a3b8;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.upload-bar.dragover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.upload-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.upload-info strong { font-size: 0.92rem; }
+.upload-info span { font-size: 0.8rem; color: var(--muted); }
+
+.upload-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.control-group select,
+.control-group input[type="number"] {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.kpi-card.danger .kpi-value { color: var(--danger); }
+.kpi-card.warn .kpi-value { color: var(--warn); }
+.kpi-card.success .kpi-value { color: var(--success); }
+.kpi-card.primary .kpi-value { color: var(--primary); }
+
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.search-box {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.86rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filters select {
+  padding: 0.48rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.83rem;
+  background: var(--surface);
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+thead th {
+  background: var(--surface-alt);
+  color: #334155;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+thead th:hover { background: #e2e8f0; }
+thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+tbody td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+tbody tr:hover { background: #f8fafc; }
+
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.badge-danger { background: var(--danger-bg); color: var(--danger); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-neutral { background: var(--surface-alt); color: #334155; }
+
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+}
+
+.meta-banner {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .container { padding: 1rem; }
+  .kpi-value { font-size: 1.25rem; }
+}
+
+  </style>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    if (typeof window.XLSX === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+    }
+  </script>
 </head>
 <body>
   <header class="navbar">
     <div class="brand">
       <span class="brand-badge">Tally ERP</span>
-      <span>Operations & Accounts Portal</span>
+      <span>Operations &amp; Accounts Portal</span>
     </div>
     <nav class="nav-links">
       <a href="index.html" class="">Overview</a>
@@ -32,6 +430,8 @@
         <button type="button" class="btn btn-primary" id="exportCsvBtn">Export Filtered CSV</button>
       </div>
     </div>
+
+    <div class="status-pill" id="engineStatus">Ready</div>
 
     <div class="upload-bar" id="uploadBar">
       <div class="upload-info">
@@ -114,7 +514,416 @@
     </div>
   </main>
 
-  <script src="assets/tally-engine.js"></script>
+  <script>
+/* Self-contained Tally Excel/CSV Parser & Dashboard Engine */
+window.TallyEngine = (() => {
+  const inrFormatter = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 2
+  });
+
+  const numFormatter = new Intl.NumberFormat('en-IN', {
+    maximumFractionDigits: 2
+  });
+
+  function formatINR(val) {
+    if (val === null || val === undefined || isNaN(val)) return '₹0.00';
+    return inrFormatter.format(val);
+  }
+
+  function formatNum(val) {
+    if (val === null || val === undefined || isNaN(val)) return '0';
+    return numFormatter.format(val);
+  }
+
+  function parseAmount(raw) {
+    if (typeof raw === 'number') return { value: Math.abs(raw), signed: raw, side: raw < 0 ? 'Cr' : 'Dr' };
+    if (!raw) return { value: 0, signed: 0, side: '' };
+    const str = String(raw).trim();
+    let side = '';
+    if (/\bdr\b/i.test(str)) side = 'Dr';
+    else if (/\bcr\b/i.test(str)) side = 'Cr';
+    const isNeg = /^\(.*\)$/.test(str) || str.startsWith('-');
+    const cleaned = str.replace(/[^0-9.]/g, '');
+    let num = parseFloat(cleaned);
+    if (isNaN(num)) num = 0;
+    return { value: Math.abs(num), signed: isNeg ? -num : num, side };
+  }
+
+  function parseQuantity(raw) {
+    if (typeof raw === 'number') return { qty: raw, unit: '' };
+    if (!raw) return { qty: 0, unit: '' };
+    const str = String(raw).trim();
+    const match = str.match(/^(-?[0-9,]+(?:\.[0-9]+)?)\s*(.*)$/);
+    if (!match) return { qty: 0, unit: str };
+    const qty = parseFloat(match[1].replace(/,/g, '')) || 0;
+    return { qty, unit: (match[2] || '').trim() };
+  }
+
+  function parseTallyDate(raw) {
+    if (!raw) return null;
+    if (raw instanceof Date && !isNaN(raw)) return raw;
+    if (typeof raw === 'number' && raw > 20000 && raw < 80000) {
+      const utcDays = Math.floor(raw - 25569);
+      return new Date(utcDays * 86400 * 1000);
+    }
+    const str = String(raw).trim();
+    const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+    const dmyText = str.match(/^(\d{1,2})[-\/\s]([A-Za-z]{3,9})[-\/\s](\d{2,4})$/);
+    if (dmyText) {
+      const d = parseInt(dmyText[1], 10);
+      const m = months[dmyText[2].slice(0, 3).toLowerCase()];
+      let y = parseInt(dmyText[3], 10);
+      if (y < 100) y += 2000;
+      if (m !== undefined) return new Date(y, m, d);
+    }
+    const dmyNum = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+    if (dmyNum) {
+      const d = parseInt(dmyNum[1], 10);
+      const m = parseInt(dmyNum[2], 10) - 1;
+      let y = parseInt(dmyNum[3], 10);
+      if (y < 100) y += 2000;
+      return new Date(y, m, d);
+    }
+    const parsed = new Date(str);
+    return isNaN(parsed) ? null : parsed;
+  }
+
+  function formatDate(d) {
+    if (!d) return '-';
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function daysOverdue(dueDate, refDate = new Date()) {
+    if (!dueDate) return null;
+    return Math.floor((refDate - dueDate) / (1000 * 60 * 60 * 24));
+  }
+
+  function detectHeaderRow(aoa, keywords) {
+    let bestRow = 0;
+    let bestScore = -1;
+    const limit = Math.min(aoa.length, 30);
+    for (let i = 0; i < limit; i++) {
+      const row = aoa[i] || [];
+      const nonEmpty = row.filter(c => String(c || '').trim() !== '');
+      if (nonEmpty.length < 2) continue;
+      let score = nonEmpty.length * 0.5;
+      const joined = nonEmpty.map(c => String(c).toLowerCase()).join(' | ');
+      for (const kw of keywords) {
+        if (joined.includes(kw)) score += 3;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestRow = i;
+      }
+    }
+    return bestRow;
+  }
+
+  function findCol(headers, candidates) {
+    const lower = headers.map(h => String(h || '').trim().toLowerCase());
+    for (const c of candidates) {
+      const exact = lower.findIndex(h => h === c);
+      if (exact !== -1) return exact;
+    }
+    for (const c of candidates) {
+      const partial = lower.findIndex(h => h.includes(c));
+      if (partial !== -1) return partial;
+    }
+    return -1;
+  }
+
+  function isSummaryRow(cells) {
+    const text = cells.map(c => String(c || '').trim().toLowerCase()).join(' ');
+    return /\b(grand total|sub total|subtotal|total)\b/.test(text);
+  }
+
+  function parseCSVText(text) {
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cur += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\r' && next === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; i++; }
+        else if (ch === '\n' || ch === '\r') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        else { cur += ch; }
+      }
+    }
+    if (cur.length > 0 || row.length > 0) {
+      row.push(cur);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function exportCSV(filename, headers, rows) {
+    const escape = (val) => {
+      const s = String(val ?? '');
+      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    };
+    const csv = [headers.map(escape).join(',')]
+      .concat(rows.map(r => r.map(escape).join(',')))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function initDashboard(config) {
+    const state = {
+      sheetsMap: {},
+      activeSheet: '',
+      rawAoa: [],
+      headerRowIdx: 0,
+      records: [],
+      filtered: [],
+      sortKey: config.defaultSortKey || '',
+      sortDir: config.defaultSortDir || 'desc',
+      page: 1,
+      pageSize: 25
+    };
+
+    const elFile = document.getElementById('fileInput');
+    const elDrop = document.getElementById('uploadBar');
+    const elSheet = document.getElementById('sheetSelect');
+    const elHeaderRow = document.getElementById('headerRowInput');
+    const elSearch = document.getElementById('searchInput');
+    const elFilter = document.getElementById('primaryFilter');
+    const elSampleBtn = document.getElementById('loadSampleBtn');
+    const elExportBtn = document.getElementById('exportCsvBtn');
+    const elMeta = document.getElementById('metaBanner');
+    const elStatus = document.getElementById('engineStatus');
+
+    function setStatus(msg, isErr = false) {
+      if (!elStatus) return;
+      elStatus.textContent = msg;
+      elStatus.className = isErr ? 'status-pill error' : 'status-pill';
+    }
+
+    function processAOA(aoa, forcedHeaderIdx = null) {
+      state.rawAoa = aoa;
+      const detected = forcedHeaderIdx !== null
+        ? forcedHeaderIdx
+        : detectHeaderRow(aoa, config.headerKeywords);
+      state.headerRowIdx = detected;
+      if (elHeaderRow) elHeaderRow.value = detected + 1;
+
+      const bannerLines = aoa.slice(0, detected)
+        .map(r => r.map(c => String(c || '').trim()).filter(Boolean).join(' • '))
+        .filter(Boolean);
+      if (elMeta) {
+        elMeta.innerHTML = bannerLines.length
+          ? `<span><strong>Report Info:</strong> ${bannerLines.slice(0, 3).join(' | ')}</span>`
+          : '';
+      }
+
+      const headers = (aoa[detected] || []).map(h => String(h || '').trim());
+      const dataRows = aoa.slice(detected + 1).filter(r => r.some(c => String(c || '').trim() !== ''));
+      state.records = config.mapRows(headers, dataRows, {
+        parseAmount, parseQuantity, parseTallyDate, formatDate, daysOverdue, findCol, isSummaryRow
+      });
+
+      populateFilterOptions();
+      applyFiltersAndRender();
+    }
+
+    function loadSheetsMap(sheetsMap, sourceLabel) {
+      state.sheetsMap = sheetsMap;
+      const names = Object.keys(sheetsMap);
+      state.activeSheet = names[0] || '';
+      if (elSheet) {
+        elSheet.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+      }
+      if (state.activeSheet) {
+        processAOA(sheetsMap[state.activeSheet], null);
+        setStatus(`Loaded: ${sourceLabel} (${state.records.length} rows parsed)`);
+      }
+    }
+
+    function populateFilterOptions() {
+      if (!elFilter || !config.getFilterOptions) return;
+      const current = elFilter.value;
+      const opts = config.getFilterOptions(state.records);
+      elFilter.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+      if (opts.some(o => o.value === current)) elFilter.value = current;
+    }
+
+    function applyFiltersAndRender() {
+      const q = (elSearch ? elSearch.value : '').trim().toLowerCase();
+      const filterVal = elFilter ? elFilter.value : 'all';
+
+      let list = state.records.filter(rec => {
+        if (config.filterRecord && !config.filterRecord(rec, filterVal)) return false;
+        if (!q) return true;
+        return config.searchFields(rec).some(val => String(val || '').toLowerCase().includes(q));
+      });
+
+      if (state.sortKey) {
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        list.sort((a, b) => {
+          const va = a[state.sortKey];
+          const vb = b[state.sortKey];
+          if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+          if (va instanceof Date && vb instanceof Date) return (va - vb) * dir;
+          return String(va || '').localeCompare(String(vb || '')) * dir;
+        });
+      }
+
+      state.filtered = list;
+      state.page = 1;
+      config.renderKPIs(list, state.records, { formatINR, formatNum });
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const countEl = document.getElementById('rowCount');
+      const pageInfo = document.getElementById('pageInfo');
+      const total = state.filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const start = (state.page - 1) * state.pageSize;
+      const slice = state.filtered.slice(start, start + state.pageSize);
+
+      if (countEl) countEl.textContent = `Showing ${slice.length} of ${total} records`;
+      if (pageInfo) pageInfo.textContent = `Page ${state.page} of ${totalPages}`;
+
+      if (!slice.length) {
+        tbody.innerHTML = `<tr><td colspan="${config.colCount}" class="empty-state">No records match the current filter or header row. Try adjusting Header Row above.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = slice.map(rec => config.renderRow(rec, { formatINR, formatNum, formatDate })).join('');
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      try {
+        setStatus(`Reading ${file.name}...`);
+        const isCsv = file.name.toLowerCase().endsWith('.csv');
+        if (isCsv && typeof window.XLSX === 'undefined') {
+          const txt = await file.text();
+          loadSheetsMap({ 'CSV Data': parseCSVText(txt) }, file.name);
+          return;
+        }
+        if (typeof window.XLSX === 'undefined') {
+          setStatus('Excel library (SheetJS) is still loading or blocked by network. Try CSV or refresh.', true);
+          return;
+        }
+        const buf = await file.arrayBuffer();
+        const wb = window.XLSX.read(buf, { type: 'array', cellDates: true });
+        const map = {};
+        for (const name of wb.SheetNames) {
+          map[name] = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+        }
+        loadSheetsMap(map, file.name);
+      } catch (err) {
+        console.error(err);
+        setStatus(`Error reading file: ${err.message}`, true);
+      }
+    }
+
+    if (elFile) {
+      elFile.addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+    }
+
+    if (elDrop) {
+      elDrop.addEventListener('dragover', e => { e.preventDefault(); elDrop.classList.add('dragover'); });
+      elDrop.addEventListener('dragleave', () => elDrop.classList.remove('dragover'));
+      elDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        elDrop.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    if (elSheet) {
+      elSheet.addEventListener('change', () => {
+        const name = elSheet.value;
+        if (state.sheetsMap[name]) {
+          state.activeSheet = name;
+          processAOA(state.sheetsMap[name], null);
+        }
+      });
+    }
+
+    if (elHeaderRow) {
+      elHeaderRow.addEventListener('change', () => {
+        const val = Math.max(1, parseInt(elHeaderRow.value, 10) || 1) - 1;
+        if (state.rawAoa.length) processAOA(state.rawAoa, val);
+      });
+    }
+
+    if (elSearch) elSearch.addEventListener('input', applyFiltersAndRender);
+    if (elFilter) elFilter.addEventListener('change', applyFiltersAndRender);
+
+    document.querySelectorAll('thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-sort');
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = th.classList.contains('num') ? 'desc' : 'asc';
+        }
+        applyFiltersAndRender();
+      });
+    });
+
+    const prevBtn = document.getElementById('prevPage');
+    const nextBtn = document.getElementById('nextPage');
+    if (prevBtn) prevBtn.addEventListener('click', () => { if (state.page > 1) { state.page--; renderTable(); } });
+    if (nextBtn) nextBtn.addEventListener('click', () => {
+      const totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
+      if (state.page < totalPages) { state.page++; renderTable(); }
+    });
+
+    if (elExportBtn) {
+      elExportBtn.addEventListener('click', () => {
+        const exp = config.getExportData(state.filtered);
+        exportCSV(config.exportFilename, exp.headers, exp.rows);
+      });
+    }
+
+    if (elSampleBtn) {
+      elSampleBtn.addEventListener('click', () => {
+        const sheetName = config.sampleSheetName || 'Sample Tally Export';
+        loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data');
+      });
+    }
+
+    // Load sample data immediately without needing external CDN
+    const sheetName = config.sampleSheetName || 'Sample Tally Export';
+    loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data');
+  }
+
+  return { initDashboard };
+})();
+
+  </script>
   <script>
     TallyEngine.initDashboard({
       headerKeywords: ['date', 'ref', 'invoice', 'bill', 'party', 'pending', 'due', 'overdue', 'days'],
@@ -126,13 +935,13 @@
       sampleAOA: [
         ['The House of Cables and Wires Pvt Ltd'],
         ['Bills Receivable — Invoice-Wise Outstanding'],
-        ['As at 2-Dec-2026'],
-        ['Date', 'Ref. No.', 'Party's Name', 'Pending Amount', 'Due on', 'Overdue by days'],
-        ['14-Aug-2026', 'HOC/26-27/0412', 'Sri Balaji Electrical Contractors', '2,48,500.00 Dr', '13-Sep-2026', 80],
-        ['02-Sep-2026', 'HOC/26-27/0489', 'Larsen & Toubro Construction - Chennai', '6,45,000.00 Dr', '02-Oct-2026', 61],
-        ['19-Sep-2026', 'HOC/26-27/0534', 'Madambakkam Infra & Power Works', '3,84,250.00 Dr', '19-Oct-2026', 44],
-        ['05-Oct-2026', 'HOC/26-27/0601', 'Tata Projects Limited - Site Office', '5,90,400.00 Dr', '04-Nov-2026', 28],
-        ['21-Oct-2026', 'HOC/26-27/0658', 'Southern Switchgear & Panels', '3,12,000.00 Dr', '20-Nov-2026', 12],
+        ['As at 3-Dec-2026'],
+        ['Date', 'Ref. No.', 'Party\'s Name', 'Pending Amount', 'Due on', 'Overdue by days'],
+        ['14-Aug-2026', 'HOC/26-27/0412', 'Sri Balaji Electrical Contractors', '2,48,500.00 Dr', '13-Sep-2026', 81],
+        ['02-Sep-2026', 'HOC/26-27/0489', 'Larsen & Toubro Construction - Chennai', '6,45,000.00 Dr', '02-Oct-2026', 62],
+        ['19-Sep-2026', 'HOC/26-27/0534', 'Madambakkam Infra & Power Works', '3,84,250.00 Dr', '19-Oct-2026', 45],
+        ['05-Oct-2026', 'HOC/26-27/0601', 'Tata Projects Limited - Site Office', '5,90,400.00 Dr', '04-Nov-2026', 29],
+        ['21-Oct-2026', 'HOC/26-27/0658', 'Southern Switchgear & Panels', '3,12,000.00 Dr', '20-Nov-2026', 13],
         ['08-Nov-2026', 'HOC/26-27/0710', 'Larsen & Toubro Construction - Chennai', '7,80,600.00 Dr', '08-Dec-2026', 0],
         ['18-Nov-2026', 'HOC/26-27/0742', 'Kaveri Industrial Automation', '2,76,500.00 Dr', '18-Dec-2026', 0],
         ['26-Nov-2026', 'HOC/26-27/0779', 'Apex Engineering Services', '1,89,300.00 Dr', '26-Dec-2026', 0],
@@ -152,7 +961,6 @@
           .map(r => {
             const refNo = idxRef !== -1 ? String(r[idxRef] || '').trim() : '';
             let party = idxParty !== -1 ? String(r[idxParty] || '').trim() : '';
-            // Tally grouped bill exports sometimes place Party Name on a header row and leave it blank on subsequent bill rows
             if (party && !refNo && idxPending !== -1 && !r[idxPending]) {
               lastParty = party;
               return null;

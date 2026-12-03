@@ -4,8 +4,399 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tally ERP Reports Dashboard</title>
-  <link rel="stylesheet" href="assets/style.css" />
   <style>
+/* Shared styles for Tally Dashboard */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #1e40af;
+  --primary-light: #eff6ff;
+  --accent: #0f766e;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --success: #15803d;
+  --success-bg: #f0fdf4;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.navbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.brand-badge {
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.nav-links a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.nav-links a.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-title h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-title p {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 0.15rem;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.55rem 0.95rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover { background: var(--surface-alt); }
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover { background: #1d4ed8; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
+  margin-bottom: 0.85rem;
+}
+
+.status-pill.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.upload-bar {
+  background: var(--surface);
+  border: 1.5px dashed #94a3b8;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.upload-bar.dragover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.upload-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.upload-info strong { font-size: 0.92rem; }
+.upload-info span { font-size: 0.8rem; color: var(--muted); }
+
+.upload-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.control-group select,
+.control-group input[type="number"] {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.kpi-card.danger .kpi-value { color: var(--danger); }
+.kpi-card.warn .kpi-value { color: var(--warn); }
+.kpi-card.success .kpi-value { color: var(--success); }
+.kpi-card.primary .kpi-value { color: var(--primary); }
+
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.search-box {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.86rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filters select {
+  padding: 0.48rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.83rem;
+  background: var(--surface);
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+thead th {
+  background: var(--surface-alt);
+  color: #334155;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+thead th:hover { background: #e2e8f0; }
+thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+tbody td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+tbody tr:hover { background: #f8fafc; }
+
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.badge-danger { background: var(--danger-bg); color: var(--danger); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-neutral { background: var(--surface-alt); color: #334155; }
+
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+}
+
+.meta-banner {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .container { padding: 1rem; }
+  .kpi-value { font-size: 1.25rem; }
+}
+
     .cards-hub {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -67,7 +458,7 @@
   <header class="navbar">
     <div class="brand">
       <span class="brand-badge">Tally ERP</span>
-      <span>Operations & Accounts Portal</span>
+      <span>Operations &amp; Accounts Portal</span>
     </div>
     <nav class="nav-links">
       <a href="index.html" class="active">Overview</a>
@@ -81,7 +472,7 @@
     <div class="page-header">
       <div class="page-title">
         <h1>Tally Excel / CSV Reporting Suite</h1>
-        <p>Client-side static web portal for daily Tally ERP exports — zero backend required, ready for GitHub Pages.</p>
+        <p>Self-contained static web portal for daily Tally ERP exports — zero subfolders or backend required.</p>
       </div>
     </div>
 
@@ -90,7 +481,7 @@
         <div>
           <span class="hub-tag">Module 01</span>
           <h2>Outstanding Payable</h2>
-          <p>Sundry Creditors summary with pending balances, overdue bucket breakdown, and vendor search.</p>
+          <p>Sundry Creditors summary with pending balances, supplier advances, and vendor search.</p>
         </div>
         <span class="btn btn-primary" style="align-self:flex-start;">Open Payable Report &rarr;</span>
       </a>
@@ -126,9 +517,9 @@
     <section class="guide-box">
       <h3>How to Export from Tally &amp; Deploy to GitHub Pages</h3>
       <ol>
-        <li><strong>Export from Tally Prime / ERP 9:</strong> Open the report (e.g. <em>Display More Reports &rarr; Statements of Accounts &rarr; Outstandings &rarr; Receivables / Payables / Ledger</em> or <em>Stock Summary</em>), press <code>Alt + E</code> (Export), set format to <strong>Excel (Spreadsheet)</strong> or <strong>CSV</strong>, and save.</li>
-        <li><strong>Load in Browser:</strong> Open any of the 4 pages above and drop your exported <code>.xlsx</code> or <code>.csv</code> file. All parsing runs 100% locally in your browser via SheetJS—no accounting data leaves your device.</li>
-        <li><strong>Deploy to GitHub Pages:</strong> Push all files in this folder to a GitHub repository, open <strong>Settings &rarr; Pages</strong>, select your branch (<code>main</code>) and folder (<code>/ (root)</code>), and click <strong>Save</strong>.</li>
+        <li><strong>Export from Tally Prime / ERP 9:</strong> Open your report, press <code>Alt + E</code> (Export), set format to <strong>Excel (Spreadsheet)</strong> or <strong>CSV</strong>, and save.</li>
+        <li><strong>Upload to GitHub Root:</strong> Upload just the 5 <code>.html</code> files (<code>index.html</code>, <code>payable.html</code>, <code>receivable.html</code>, <code>stock.html</code>, <code>receivable-bills.html</code>) directly to your repository root. All CSS and JavaScript are built right inside each file.</li>
+        <li><strong>Enable GitHub Pages:</strong> Open <strong>Settings &rarr; Pages</strong>, select branch <code>main</code> and folder <code>/ (root)</code>, and click <strong>Save</strong>.</li>
       </ol>
     </section>
   </main>
