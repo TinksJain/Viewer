@@ -481,7 +481,7 @@ tbody tr:hover { background: #f8fafc; }
         <div>
           <span class="hub-tag">Module 01 • Sundry Creditors</span>
           <h2>Outstanding Payable</h2>
-          <p>Exported from <em>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Creditors</em>.</p>
+          <p>Supports your exact Tally Group Outstandings format (<code>Particulars</code>, <code>Pending Bills</code>, <code>Debit</code>, <code>Credit</code>).</p>
         </div>
         <span class="btn btn-primary" style="align-self:flex-start;">Open Sundry Creditors &rarr;</span>
       </a>
@@ -490,7 +490,7 @@ tbody tr:hover { background: #f8fafc; }
         <div>
           <span class="hub-tag">Module 02 • Sundry Debtors</span>
           <h2>Outstanding Receivable</h2>
-          <p>Exported from <em>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Debtors</em>.</p>
+          <p>Supports your exact Tally Group Outstandings format (<code>Particulars</code>, <code>Pending Bills</code>, <code>Debit</code>, <code>Credit</code>).</p>
         </div>
         <span class="btn btn-primary" style="align-self:flex-start;">Open Sundry Debtors &rarr;</span>
       </a>
@@ -515,11 +515,10 @@ tbody tr:hover { background: #f8fafc; }
     </div>
 
     <section class="guide-box">
-      <h3>Tally Group Outstandings Export Path</h3>
+      <h3>Important Note on Tally Group Outstandings Export</h3>
       <ol>
-        <li><strong>Sundry Creditors (Payable):</strong> Go to <code>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Creditors</code>, press <code>Alt + E</code> (or <code>Ctrl + E</code>), select <strong>Excel (Spreadsheet)</strong>, export, and upload to <code>payable.html</code>.</li>
-        <li><strong>Sundry Debtors (Receivable):</strong> Go to <code>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Debtors</code>, export to <strong>Excel (Spreadsheet)</strong>, and upload to <code>receivable.html</code>.</li>
-        <li><strong>Deploy to GitHub Pages:</strong> Upload all 5 <code>.html</code> files to your repository root and enable GitHub Pages under <strong>Settings &rarr; Pages</strong>.</li>
+        <li>In Tally, when you open <code>Display &rarr; Statements of Accounts &rarr; Outstandings &rarr; Group &rarr; Sundry Creditors</code> (or <code>Sundry Debtors</code>), press <code>F12</code> (Configure) and ensure <strong>Show Bills</strong> / <strong>Amounts</strong> is enabled if your export currently shows bill counts (<code>1</code>, <code>2</code>) instead of rupee amounts.</li>
+        <li>Both <code>payable.html</code> and <code>receivable.html</code> now automatically read the stacked <code>Particulars | Pending Bills | Debit | Credit</code> columns from your attached Tally <code>.xls</code> / <code>.xlsx</code> files.</li>
       </ol>
     </section>
   </main>

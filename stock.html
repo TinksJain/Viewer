@@ -435,8 +435,8 @@ tbody tr:hover { background: #f8fafc; }
 
     <div class="upload-bar" id="uploadBar">
       <div class="upload-info">
-        <strong>Upload Tally Excel or CSV Export (.xlsx, .xls, .csv)</strong>
-        <span>Drag &amp; drop your exported Tally Group Outstandings file here, or choose a file. Automatically skips Tally title rows.</span>
+        <strong>Upload Tally Excel or CSV Export (.xls, .xlsx, .csv)</strong>
+        <span>Drag &amp; drop your exported Tally file here, or choose a file. Automatically merges stacked Tally headers.</span>
       </div>
       <div class="upload-controls">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
@@ -515,7 +515,7 @@ tbody tr:hover { background: #f8fafc; }
   </main>
 
   <script>
-/* Self-contained Tally Excel/CSV Parser & Dashboard Engine */
+/* Self-contained Tally Excel/CSV Parser & Dashboard Engine (v4 - Multi-row Tally Header Support) */
 window.TallyEngine = (() => {
   const inrFormatter = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -538,8 +538,12 @@ window.TallyEngine = (() => {
   }
 
   function parseAmount(raw) {
-    if (typeof raw === 'number') return { value: Math.abs(raw), signed: raw, side: raw < 0 ? 'Cr' : 'Dr' };
-    if (!raw) return { value: 0, signed: 0, side: '' };
+    if (typeof raw === 'number') {
+      return { value: Math.abs(raw), signed: raw, side: raw < 0 ? 'Cr' : 'Dr' };
+    }
+    if (raw === null || raw === undefined || raw === '') {
+      return { value: 0, signed: 0, side: '' };
+    }
     const str = String(raw).trim();
     let side = '';
     if (/\bdr\b/i.test(str)) side = 'Dr';
@@ -600,25 +604,55 @@ window.TallyEngine = (() => {
     return Math.floor((refDate - dueDate) / (1000 * 60 * 60 * 24));
   }
 
-  function detectHeaderRow(aoa, keywords) {
+  // Detects the last header row before numeric/ledger data begins, handling Tally's stacked headers
+  // e.g.:
+  // Row 2: ['Particulars', '1-Apr-2026 to 2-Dec-2026', '']
+  // Row 3: ['', 'Pending Bills', '']
+  // Row 4: ['', 'Debit', 'Credit']
+  function detectHeaderEndRow(aoa, keywords) {
     let bestRow = 0;
     let bestScore = -1;
     const limit = Math.min(aoa.length, 30);
     for (let i = 0; i < limit; i++) {
       const row = aoa[i] || [];
       const nonEmpty = row.filter(c => String(c || '').trim() !== '');
-      if (nonEmpty.length < 2) continue;
+      if (!nonEmpty.length) continue;
+      // Skip rows that already look like data rows (contain a pure number in col 1 or col 2)
+      const hasNumericVal = row.slice(1).some(c => typeof c === 'number' || /^[0-9,]+(\.[0-9]+)?(\s*(dr|cr))?$/i.test(String(c || '').trim()));
+      if (hasNumericVal && i > 0) break;
+
       let score = nonEmpty.length * 0.5;
       const joined = nonEmpty.map(c => String(c).toLowerCase()).join(' | ');
       for (const kw of keywords) {
-        if (joined.includes(kw)) score += 3;
+        if (joined.includes(kw)) score += 4;
       }
-      if (score > bestScore) {
+      // Slight preference for the bottom-most header sub-row (e.g. Debit / Credit row)
+      score += i * 0.25;
+      if (score >= bestScore) {
         bestScore = score;
         bestRow = i;
       }
     }
     return bestRow;
+  }
+
+  // Merges stacked header cells from rows [start..end] per column so Col 0='Particulars', Col 1='Debit', Col 2='Credit'
+  function buildMergedHeaders(aoa, headerEndIdx) {
+    const startIdx = Math.max(0, headerEndIdx - 3);
+    const maxCols = Math.max(...aoa.slice(startIdx, headerEndIdx + 1).map(r => (r || []).length), 1);
+    const merged = [];
+    for (let c = 0; c < maxCols; c++) {
+      const parts = [];
+      for (let r = startIdx; r <= headerEndIdx; r++) {
+        const val = String((aoa[r] && aoa[r][c]) || '').trim();
+        if (!val) continue;
+        // Ignore date range strings like "1-Apr-2026 to 2-Dec-2026" or "As at ..."
+        if (/\bto\b.*\d{4}/i.test(val) || /^as at\b/i.test(val)) continue;
+        parts.push(val);
+      }
+      merged.push(parts.join(' ').trim());
+    }
+    return merged;
   }
 
   function findCol(headers, candidates) {
@@ -719,11 +753,11 @@ window.TallyEngine = (() => {
       state.rawAoa = aoa;
       const detected = forcedHeaderIdx !== null
         ? forcedHeaderIdx
-        : detectHeaderRow(aoa, config.headerKeywords);
+        : detectHeaderEndRow(aoa, config.headerKeywords);
       state.headerRowIdx = detected;
       if (elHeaderRow) elHeaderRow.value = detected + 1;
 
-      const bannerLines = aoa.slice(0, detected)
+      const bannerLines = aoa.slice(0, Math.max(0, detected - 1))
         .map(r => r.map(c => String(c || '').trim()).filter(Boolean).join(' • '))
         .filter(Boolean);
       if (elMeta) {
@@ -732,7 +766,10 @@ window.TallyEngine = (() => {
           : '';
       }
 
-      const headers = (aoa[detected] || []).map(h => String(h || '').trim());
+      const headers = forcedHeaderIdx !== null
+        ? (aoa[detected] || []).map(h => String(h || '').trim())
+        : buildMergedHeaders(aoa, detected);
+
       const dataRows = aoa.slice(detected + 1).filter(r => r.some(c => String(c || '').trim() !== ''));
       state.records = config.mapRows(headers, dataRows, {
         parseAmount, parseQuantity, parseTallyDate, formatDate, daysOverdue, findCol, isSummaryRow
@@ -934,7 +971,7 @@ window.TallyEngine = (() => {
       sampleAOA: [
         ['The House of Cables and Wires Pvt Ltd'],
         ['Stock Summary — Closing Stock in Hand'],
-        ['As at 3-Dec-2026'],
+        ['As at 5-Dec-2026'],
         ['Particulars', 'Stock Group', 'Closing Quantity', 'Rate', 'Closing Value'],
         ['Polycab 4C x 185 Sq.mm XLPE Armoured Cable', 'Polycab HT/LT Cables', '1,450 Mtrs', '1,840.00', '26,68,000.00'],
         ['KEI 3.5C x 240 Sq.mm Aluminium Armoured Cable', 'KEI Cables', '980 Mtrs', '1,520.00', '14,89,600.00'],

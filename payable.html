@@ -423,7 +423,7 @@ tbody tr:hover { background: #f8fafc; }
     <div class="page-header">
       <div class="page-title">
         <h1>Outstanding Payable — Sundry Creditors</h1>
-        <p>Path: Display → Statements of Accounts → Outstandings → Group → Sundry Creditors.</p>
+        <p>Path: Display → Statements of Accounts → Outstandings → Group → Sundry Creditors (Particulars | Debit | Credit).</p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn" id="loadSampleBtn">Load Sample Tally Data</button>
@@ -435,8 +435,8 @@ tbody tr:hover { background: #f8fafc; }
 
     <div class="upload-bar" id="uploadBar">
       <div class="upload-info">
-        <strong>Upload Tally Excel or CSV Export (.xlsx, .xls, .csv)</strong>
-        <span>Drag &amp; drop your exported Tally Group Outstandings file here, or choose a file. Automatically skips Tally title rows.</span>
+        <strong>Upload Tally Excel or CSV Export (.xls, .xlsx, .csv)</strong>
+        <span>Drag &amp; drop your exported Tally file here, or choose a file. Automatically merges stacked Tally headers.</span>
       </div>
       <div class="upload-controls">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
@@ -455,23 +455,23 @@ tbody tr:hover { background: #f8fafc; }
 
     <section class="kpi-grid">
       <div class="kpi-card danger">
-        <div class="kpi-label">Total Payable (Cr)</div>
-        <div class="kpi-value" id="kpiTotalPayable">₹0.00</div>
+        <div class="kpi-label">Total Credit (Payable)</div>
+        <div class="kpi-value" id="kpiTotalCredit">0</div>
         <div class="kpi-sub" id="kpiCreditorCount">0 creditors with credit balance</div>
       </div>
       <div class="kpi-card primary">
-        <div class="kpi-label">Advance / Debit Bal (Dr)</div>
-        <div class="kpi-value" id="kpiAdvance">₹0.00</div>
-        <div class="kpi-sub">Creditor advances &amp; debit notes</div>
+        <div class="kpi-label">Total Debit (Advance)</div>
+        <div class="kpi-value" id="kpiTotalDebit">0</div>
+        <div class="kpi-sub">Supplier advances / debit entries</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Net Payable Position</div>
-        <div class="kpi-value" id="kpiNetPayable">₹0.00</div>
-        <div class="kpi-sub">Payable minus advances</div>
+        <div class="kpi-label">Net Credit Position</div>
+        <div class="kpi-value" id="kpiNetPayable">0</div>
+        <div class="kpi-sub">Credit minus Debit</div>
       </div>
       <div class="kpi-card warn">
-        <div class="kpi-label">Largest Creditor Due</div>
-        <div class="kpi-value" id="kpiTopVendor">₹0.00</div>
+        <div class="kpi-label">Largest Creditor Entry</div>
+        <div class="kpi-value" id="kpiTopVendor">0</div>
         <div class="kpi-sub" id="kpiTopVendorName">-</div>
       </div>
     </section>
@@ -492,10 +492,10 @@ tbody tr:hover { background: #f8fafc; }
       <table>
         <thead>
           <tr>
-            <th data-sort="party">Particulars / Creditor &#8597;</th>
-            <th data-sort="group">Group &#8597;</th>
-            <th data-sort="opening" class="num">Opening Bal &#8597;</th>
-            <th data-sort="pending" class="num">Pending / Closing &#8597;</th>
+            <th data-sort="party">Particulars &#8597;</th>
+            <th data-sort="debit" class="num">Debit &#8597;</th>
+            <th data-sort="credit" class="num">Credit &#8597;</th>
+            <th data-sort="netAmt" class="num">Net Pending &#8597;</th>
             <th data-sort="side">Dr/Cr &#8597;</th>
             <th data-sort="status">Status &#8597;</th>
           </tr>
@@ -514,7 +514,7 @@ tbody tr:hover { background: #f8fafc; }
   </main>
 
   <script>
-/* Self-contained Tally Excel/CSV Parser & Dashboard Engine */
+/* Self-contained Tally Excel/CSV Parser & Dashboard Engine (v4 - Multi-row Tally Header Support) */
 window.TallyEngine = (() => {
   const inrFormatter = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -537,8 +537,12 @@ window.TallyEngine = (() => {
   }
 
   function parseAmount(raw) {
-    if (typeof raw === 'number') return { value: Math.abs(raw), signed: raw, side: raw < 0 ? 'Cr' : 'Dr' };
-    if (!raw) return { value: 0, signed: 0, side: '' };
+    if (typeof raw === 'number') {
+      return { value: Math.abs(raw), signed: raw, side: raw < 0 ? 'Cr' : 'Dr' };
+    }
+    if (raw === null || raw === undefined || raw === '') {
+      return { value: 0, signed: 0, side: '' };
+    }
     const str = String(raw).trim();
     let side = '';
     if (/\bdr\b/i.test(str)) side = 'Dr';
@@ -599,25 +603,55 @@ window.TallyEngine = (() => {
     return Math.floor((refDate - dueDate) / (1000 * 60 * 60 * 24));
   }
 
-  function detectHeaderRow(aoa, keywords) {
+  // Detects the last header row before numeric/ledger data begins, handling Tally's stacked headers
+  // e.g.:
+  // Row 2: ['Particulars', '1-Apr-2026 to 2-Dec-2026', '']
+  // Row 3: ['', 'Pending Bills', '']
+  // Row 4: ['', 'Debit', 'Credit']
+  function detectHeaderEndRow(aoa, keywords) {
     let bestRow = 0;
     let bestScore = -1;
     const limit = Math.min(aoa.length, 30);
     for (let i = 0; i < limit; i++) {
       const row = aoa[i] || [];
       const nonEmpty = row.filter(c => String(c || '').trim() !== '');
-      if (nonEmpty.length < 2) continue;
+      if (!nonEmpty.length) continue;
+      // Skip rows that already look like data rows (contain a pure number in col 1 or col 2)
+      const hasNumericVal = row.slice(1).some(c => typeof c === 'number' || /^[0-9,]+(\.[0-9]+)?(\s*(dr|cr))?$/i.test(String(c || '').trim()));
+      if (hasNumericVal && i > 0) break;
+
       let score = nonEmpty.length * 0.5;
       const joined = nonEmpty.map(c => String(c).toLowerCase()).join(' | ');
       for (const kw of keywords) {
-        if (joined.includes(kw)) score += 3;
+        if (joined.includes(kw)) score += 4;
       }
-      if (score > bestScore) {
+      // Slight preference for the bottom-most header sub-row (e.g. Debit / Credit row)
+      score += i * 0.25;
+      if (score >= bestScore) {
         bestScore = score;
         bestRow = i;
       }
     }
     return bestRow;
+  }
+
+  // Merges stacked header cells from rows [start..end] per column so Col 0='Particulars', Col 1='Debit', Col 2='Credit'
+  function buildMergedHeaders(aoa, headerEndIdx) {
+    const startIdx = Math.max(0, headerEndIdx - 3);
+    const maxCols = Math.max(...aoa.slice(startIdx, headerEndIdx + 1).map(r => (r || []).length), 1);
+    const merged = [];
+    for (let c = 0; c < maxCols; c++) {
+      const parts = [];
+      for (let r = startIdx; r <= headerEndIdx; r++) {
+        const val = String((aoa[r] && aoa[r][c]) || '').trim();
+        if (!val) continue;
+        // Ignore date range strings like "1-Apr-2026 to 2-Dec-2026" or "As at ..."
+        if (/\bto\b.*\d{4}/i.test(val) || /^as at\b/i.test(val)) continue;
+        parts.push(val);
+      }
+      merged.push(parts.join(' ').trim());
+    }
+    return merged;
   }
 
   function findCol(headers, candidates) {
@@ -718,11 +752,11 @@ window.TallyEngine = (() => {
       state.rawAoa = aoa;
       const detected = forcedHeaderIdx !== null
         ? forcedHeaderIdx
-        : detectHeaderRow(aoa, config.headerKeywords);
+        : detectHeaderEndRow(aoa, config.headerKeywords);
       state.headerRowIdx = detected;
       if (elHeaderRow) elHeaderRow.value = detected + 1;
 
-      const bannerLines = aoa.slice(0, detected)
+      const bannerLines = aoa.slice(0, Math.max(0, detected - 1))
         .map(r => r.map(c => String(c || '').trim()).filter(Boolean).join(' • '))
         .filter(Boolean);
       if (elMeta) {
@@ -731,7 +765,10 @@ window.TallyEngine = (() => {
           : '';
       }
 
-      const headers = (aoa[detected] || []).map(h => String(h || '').trim());
+      const headers = forcedHeaderIdx !== null
+        ? (aoa[detected] || []).map(h => String(h || '').trim())
+        : buildMergedHeaders(aoa, detected);
+
       const dataRows = aoa.slice(detected + 1).filter(r => r.some(c => String(c || '').trim() !== ''));
       state.records = config.mapRows(headers, dataRows, {
         parseAmount, parseQuantity, parseTallyDate, formatDate, daysOverdue, findCol, isSummaryRow
@@ -924,34 +961,29 @@ window.TallyEngine = (() => {
   </script>
   <script>
     TallyEngine.initDashboard({
-      headerKeywords: ['particulars', 'party', 'ledger', 'creditor', 'supplier', 'pending', 'closing', 'balance', 'credit'],
-      defaultSortKey: 'payableAmt',
+      headerKeywords: ['particulars', 'pending bills', 'debit', 'credit', 'pending', 'closing', 'balance'],
+      defaultSortKey: 'credit',
       defaultSortDir: 'desc',
       colCount: 6,
       exportFilename: 'tally-sundry-creditors-payable.csv',
       sampleSheetName: 'Sundry Creditors',
       sampleAOA: [
-        ['The House of Cables and Wires Pvt Ltd'],
-        ['Display > Statements of Accounts > Outstandings > Group > Sundry Creditors'],
-        ['1-Apr-2026 to 3-Dec-2026'],
-        ['Particulars', 'Group', 'Opening Balance', 'Pending Amount', 'Dr/Cr'],
-        ['Polycab India Ltd', 'Sundry Creditors', '12,40,000.00 Cr', '18,65,400.00 Cr', 'Cr'],
-        ['KEI Industries Limited', 'Sundry Creditors', '8,15,000.00 Cr', '11,42,850.00 Cr', 'Cr'],
-        ['Havells India Ltd', 'Sundry Creditors', '4,50,000.00 Cr', '6,89,200.00 Cr', 'Cr'],
-        ['Lauritz Knudsen Electricals', 'Sundry Creditors', '3,20,000.00 Cr', '5,14,750.00 Cr', 'Cr'],
-        ['Legrand India Pvt Ltd', 'Sundry Creditors', '2,10,000.00 Cr', '3,48,900.00 Cr', 'Cr'],
-        ['RR Kabel Limited', 'Sundry Creditors', '5,60,000.00 Cr', '4,92,100.00 Cr', 'Cr'],
-        ['Dowells Electricals', 'Sundry Creditors', '45,000.00 Dr', '32,500.00 Dr', 'Dr'],
-        ['Orbit Wires & Cables', 'Sundry Creditors', '1,85,000.00 Cr', '2,74,600.00 Cr', 'Cr'],
-        ['Grand Total', '', '', '52,95,300.00 Cr', 'Cr']
+        ['', 'Sundry Creditors', ''],
+        ['', 'Estimate | Quotation', ''],
+        ['Particulars', '1-Apr-2026 to 2-Dec-2026', ''],
+        ['', 'Pending Bills', ''],
+        ['', 'Debit', 'Credit'],
+        ['ACC-P', '', 1],
+        ['Orbit Cash', '', 1],
+        ['ORBIT INDIA LTD', '', 1],
+        ['ORBIT WIRES CH', '', 1],
+        ['Grand Total', '', 4]
       ],
       mapRows(headers, rows, u) {
-        const idxParty = u.findCol(headers, ['particulars', 'party name', 'party', 'ledger', 'creditor', 'supplier', 'name']);
-        const idxGroup = u.findCol(headers, ['group', 'parent', 'category', 'under']);
-        const idxOpen = u.findCol(headers, ['opening']);
-        const idxPending = u.findCol(headers, ['pending', 'closing', 'balance', 'net', 'amount']);
-        const idxCredit = u.findCol(headers, ['credit']);
+        const idxParty = u.findCol(headers, ['particulars', 'party name', 'party', 'ledger', 'creditor', 'name']);
         const idxDebit = u.findCol(headers, ['debit']);
+        const idxCredit = u.findCol(headers, ['credit']);
+        const idxPending = u.findCol(headers, ['pending amount', 'closing', 'balance', 'net']);
         const idxSide = u.findCol(headers, ['dr/cr', 'type']);
 
         return rows
@@ -959,87 +991,84 @@ window.TallyEngine = (() => {
           .map(r => {
             const party = String(r[idxParty !== -1 ? idxParty : 0] || '').trim();
             if (!party) return null;
-            const group = idxGroup !== -1 && String(r[idxGroup] || '').trim()
-              ? String(r[idxGroup]).trim()
-              : 'Sundry Creditors';
-            const openParsed = idxOpen !== -1 ? u.parseAmount(r[idxOpen]) : { value: 0, side: '' };
 
-            let pending = 0;
-            let side = idxSide !== -1 ? String(r[idxSide] || '').trim() : '';
+            let debit = 0;
+            let credit = 0;
 
-            if (idxPending !== -1) {
+            if (idxDebit !== -1 || idxCredit !== -1) {
+              debit = idxDebit !== -1 ? u.parseAmount(r[idxDebit]).value : 0;
+              credit = idxCredit !== -1 ? u.parseAmount(r[idxCredit]).value : 0;
+            } else if (idxPending !== -1) {
               const p = u.parseAmount(r[idxPending]);
-              pending = p.value;
-              if (!side) side = p.side || 'Cr';
-            } else if (idxCredit !== -1 || idxDebit !== -1) {
-              const cr = idxCredit !== -1 ? u.parseAmount(r[idxCredit]).value : 0;
-              const dr = idxDebit !== -1 ? u.parseAmount(r[idxDebit]).value : 0;
-              if (cr >= dr) { pending = cr - dr; side = 'Cr'; }
-              else { pending = dr - cr; side = 'Dr'; }
+              const sideHint = idxSide !== -1 ? String(r[idxSide] || '').trim() : p.side;
+              if (/^dr/i.test(sideHint)) debit = p.value;
+              else credit = p.value;
+            } else if (r.length >= 3) {
+              // Fallback for [Particulars, Debit, Credit]
+              debit = u.parseAmount(r[1]).value;
+              credit = u.parseAmount(r[2]).value;
             }
 
-            const isDr = /^dr/i.test(side);
+            const isDr = debit > credit;
+            const netAmt = Math.abs(credit - debit);
+            const side = debit === 0 && credit === 0 ? '-' : (isDr ? 'Dr' : 'Cr');
+
             return {
               party,
-              group,
-              opening: openParsed.value,
-              pending,
-              side: isDr ? 'Dr' : 'Cr',
-              payableAmt: isDr ? 0 : pending,
-              advanceAmt: isDr ? pending : 0,
-              status: isDr ? 'Advance Paid' : (pending >= 500000 ? 'High Payable' : 'Payable')
+              debit,
+              credit,
+              netAmt,
+              side,
+              status: isDr ? 'Debit / Advance' : (credit > 0 ? 'Credit Payable' : 'Zero')
             };
           })
           .filter(Boolean);
       },
-      getFilterOptions(records) {
-        const groups = [...new Set(records.map(r => r.group))].sort();
+      getFilterOptions() {
         return [
           { value: 'all', label: 'All Sundry Creditors' },
-          { value: 'cr', label: 'Payable Only (Cr)' },
-          { value: 'dr', label: 'Advances Only (Dr)' },
-          ...groups.map(g => ({ value: 'grp:' + g, label: 'Group: ' + g }))
+          { value: 'cr', label: 'Credit Only (Cr)' },
+          { value: 'dr', label: 'Debit Only (Dr)' }
         ];
       },
       filterRecord(rec, filterVal) {
-        if (filterVal === 'cr') return rec.side === 'Cr';
-        if (filterVal === 'dr') return rec.side === 'Dr';
-        if (filterVal.startsWith('grp:')) return rec.group === filterVal.slice(4);
+        if (filterVal === 'cr') return rec.credit > 0;
+        if (filterVal === 'dr') return rec.debit > 0;
         return true;
       },
       searchFields(rec) {
-        return [rec.party, rec.group, rec.status];
+        return [rec.party, rec.side, rec.status];
       },
       renderKPIs(filtered, all, u) {
-        const totalCr = filtered.reduce((s, r) => s + r.payableAmt, 0);
-        const totalDr = filtered.reduce((s, r) => s + r.advanceAmt, 0);
-        const crCount = filtered.filter(r => r.payableAmt > 0).length;
-        const top = [...filtered].sort((a, b) => b.payableAmt - a.payableAmt)[0];
+        const totalCr = filtered.reduce((s, r) => s + r.credit, 0);
+        const totalDr = filtered.reduce((s, r) => s + r.debit, 0);
+        const crCount = filtered.filter(r => r.credit > 0).length;
+        const top = [...filtered].sort((a, b) => b.credit - a.credit)[0];
 
-        document.getElementById('kpiTotalPayable').textContent = u.formatINR(totalCr);
-        document.getElementById('kpiCreditorCount').textContent = `${crCount} creditors with payable balance`;
-        document.getElementById('kpiAdvance').textContent = u.formatINR(totalDr);
-        document.getElementById('kpiNetPayable').textContent = u.formatINR(totalCr - totalDr);
-        document.getElementById('kpiTopVendor').textContent = top ? u.formatINR(top.payableAmt) : '₹0.00';
+        document.getElementById('kpiTotalCredit').textContent = u.formatNum(totalCr);
+        document.getElementById('kpiCreditorCount').textContent = `${crCount} creditors with credit entry`;
+        document.getElementById('kpiTotalDebit').textContent = u.formatNum(totalDr);
+        document.getElementById('kpiNetPayable').textContent = u.formatNum(totalCr - totalDr);
+        document.getElementById('kpiTopVendor').textContent = top ? u.formatNum(top.credit) : '0';
         document.getElementById('kpiTopVendorName').textContent = top ? top.party : '-';
       },
       renderRow(rec, u) {
         const badgeClass = rec.side === 'Dr'
           ? 'badge-success'
-          : (rec.pending >= 500000 ? 'badge-danger' : 'badge-warn');
+          : (rec.credit > 0 ? 'badge-danger' : 'badge-neutral');
         return `<tr>
           <td><strong>${rec.party}</strong></td>
-          <td>${rec.group}</td>
-          <td class="num">${u.formatINR(rec.opening)}</td>
-          <td class="num"><strong>${u.formatINR(rec.pending)}</strong></td>
+          <td class="num">${rec.debit ? u.formatNum(rec.debit) : '-'}</td>
+          <td class="num"><strong>${rec.credit ? u.formatNum(rec.credit) : '-'}</strong></td>
+          <td class="num"><strong>${u.formatNum(rec.netAmt)}</strong></td>
           <td><span class="badge badge-neutral">${rec.side}</span></td>
           <td><span class="badge ${badgeClass}">${rec.status}</span></td>
         </tr>`;
       },
       getExportData(filtered) {
         return {
-          headers: ['Particulars', 'Group', 'Opening Balance', 'Pending Balance', 'Dr/Cr', 'Status'],
-          rows: filtered.map(r => [r.party, r.group, r.opening, r.pending, r.side, r.status])
+          headers: ['Particulars', 'Debit', 'Credit', 'Net Pending', 'Dr/Cr', 'Status'],
+          rows: filtered.map(r => [r.party, r.debit, r.credit, r.netAmt, r.side, r.status])
         };
       }
     });
