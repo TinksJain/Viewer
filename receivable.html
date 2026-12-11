@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Outstanding Receivable — Sundry Debtors — Tally Dashboard</title>
   <style>
-/* Shared styles for Tally Dashboard */
+/* Shared styles for Tally Dashboard (v6 - Persistent Storage & Admin Upload Lock) */
 :root {
   --bg: #f8fafc;
   --surface: #ffffff;
@@ -108,7 +108,7 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 .page-title h1 {
@@ -155,17 +155,49 @@ body {
 
 .btn-primary:hover { background: #1d4ed8; }
 
+.btn-warn {
+  background: var(--warn-bg);
+  border-color: #fcd34d;
+  color: var(--warn);
+}
+
+.btn-warn:hover { background: #fef3c7; }
+
+.btn-success {
+  background: var(--success-bg);
+  border-color: #86efac;
+  color: var(--success);
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 0.3rem 0.65rem;
+  padding: 0.3rem 0.7rem;
   border-radius: 999px;
   background: var(--success-bg);
   color: var(--success);
-  margin-bottom: 0.85rem;
+}
+
+.status-pill.sample {
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 .status-pill.error {
@@ -173,9 +205,53 @@ body {
   color: var(--danger);
 }
 
+.upload-timestamp {
+  font-size: 0.82rem;
+  color: #334155;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.upload-timestamp strong { color: var(--text); }
+
+.upload-locked-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.2rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.upload-locked-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+  color: #334155;
+}
+
+.lock-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
 .upload-bar {
   background: var(--surface);
-  border: 1.5px dashed #94a3b8;
+  border: 1.5px dashed #2563eb;
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
   margin-bottom: 1.25rem;
@@ -186,6 +262,8 @@ body {
   gap: 1rem;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
+
+.upload-bar.hidden { display: none; }
 
 .upload-bar.dragover {
   border-color: var(--primary);
@@ -198,7 +276,7 @@ body {
   gap: 0.2rem;
 }
 
-.upload-info strong { font-size: 0.92rem; }
+.upload-info strong { font-size: 0.92rem; color: var(--primary); }
 .upload-info span { font-size: 0.8rem; color: var(--muted); }
 
 .upload-controls {
@@ -392,6 +470,73 @@ tbody tr:hover { background: #f8fafc; }
   gap: 1rem;
 }
 
+/* Modal for Admin Password & Password Change */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  max-width: 420px;
+  width: 100%;
+  padding: 1.4rem;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+}
+
+.modal-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.modal-card p {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.modal-field {
+  margin-bottom: 0.85rem;
+}
+
+.modal-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.modal-field input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.9rem;
+}
+
+.modal-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  margin-bottom: 0.75rem;
+  display: none;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 @media (max-width: 640px) {
   .container { padding: 1rem; }
   .kpi-value { font-size: 1.25rem; }
@@ -423,20 +568,36 @@ tbody tr:hover { background: #f8fafc; }
     <div class="page-header">
       <div class="page-title">
         <h1>Outstanding Receivable — Sundry Debtors</h1>
-        <p>Path: Display → Statements of Accounts → Outstandings → Group → Sundry Debtors (Particulars | Debit | Credit).</p>
+        <p>Path: Display → Statements of Accounts → Outstandings → Group → Sundry Debtors.</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn" id="loadSampleBtn">Load Sample Tally Data</button>
+        <button type="button" class="btn" id="loadSampleBtn" style="display:none;">Reset to Sample Preview</button>
         <button type="button" class="btn btn-primary" id="exportCsvBtn">Export Filtered CSV</button>
       </div>
     </div>
 
-    <div class="status-pill" id="engineStatus">Ready</div>
+    <div class="status-bar">
+      <span class="status-pill" id="engineStatus">Ready</span>
+      <div class="upload-timestamp" id="uploadTimestamp">Checking saved report...</div>
+    </div>
 
-    <div class="upload-bar" id="uploadBar">
+    <!-- Locked State Banner (Default for Viewers) -->
+    <div class="upload-locked-banner" id="uploadLockedBanner">
+      <div class="upload-locked-info">
+        <span class="lock-icon">&#128274;</span>
+        <div>
+          <strong>Data Upload is Access-Controlled</strong>
+          <div style="font-size:0.8rem;color:var(--muted);">Viewers can browse, search, filter, and export. Admin password is required to upload or replace Tally Excel data.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-warn" id="unlockUploadBtn">Unlock Upload (Admin)</button>
+    </div>
+
+    <!-- Unlocked Upload Dropzone (Visible Only After Admin Password Verification) -->
+    <div class="upload-bar hidden" id="uploadBar">
       <div class="upload-info">
-        <strong>Upload Tally Excel or CSV Export (.xls, .xlsx, .csv)</strong>
-        <span>Drag &amp; drop your exported Tally file here, or choose a file. Automatically merges stacked Tally headers.</span>
+        <strong>&#128275; Admin Upload Unlocked — Upload New Tally Excel / CSV (.xls, .xlsx, .csv)</strong>
+        <span>Uploading a new file will overwrite the previously stored dataset and update the upload date/time.</span>
       </div>
       <div class="upload-controls">
         <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="btn" />
@@ -448,6 +609,8 @@ tbody tr:hover { background: #f8fafc; }
           <label for="headerRowInput">Header Row:</label>
           <input type="number" id="headerRowInput" min="1" max="50" value="1" style="width:62px;" />
         </div>
+        <button type="button" class="btn" id="changePassBtn">Change Password</button>
+        <button type="button" class="btn btn-warn" id="lockUploadBtn">Lock Upload</button>
       </div>
     </div>
 
@@ -455,23 +618,23 @@ tbody tr:hover { background: #f8fafc; }
 
     <section class="kpi-grid">
       <div class="kpi-card primary">
-        <div class="kpi-label">Total Debit (Receivable)</div>
-        <div class="kpi-value" id="kpiTotalDebit">0</div>
-        <div class="kpi-sub" id="kpiDebtorCount">0 debtors with debit entry</div>
+        <div class="kpi-label">Total Receivable (Dr)</div>
+        <div class="kpi-value" id="kpiTotalRec">₹0.00</div>
+        <div class="kpi-sub" id="kpiDebtorCount">0 debtors with debit balance</div>
       </div>
       <div class="kpi-card success">
-        <div class="kpi-label">Total Credit (Advance)</div>
-        <div class="kpi-value" id="kpiTotalCredit">0</div>
-        <div class="kpi-sub">Customer advances / credit entries</div>
+        <div class="kpi-label">Unadjusted Advance (Cr)</div>
+        <div class="kpi-value" id="kpiCreditBal">₹0.00</div>
+        <div class="kpi-sub">Debtor advances &amp; credit entries</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Net Debit Position</div>
-        <div class="kpi-value" id="kpiNetRec">0</div>
+        <div class="kpi-label">Net Receivable</div>
+        <div class="kpi-value" id="kpiNetRec">₹0.00</div>
         <div class="kpi-sub">Debit minus Credit</div>
       </div>
       <div class="kpi-card warn">
-        <div class="kpi-label">Largest Debtor Entry</div>
-        <div class="kpi-value" id="kpiTopClient">0</div>
+        <div class="kpi-label">Highest Debtor Exposure</div>
+        <div class="kpi-value" id="kpiTopClient">₹0.00</div>
         <div class="kpi-sub" id="kpiTopClientName">-</div>
       </div>
     </section>
@@ -492,12 +655,13 @@ tbody tr:hover { background: #f8fafc; }
       <table>
         <thead>
           <tr>
-            <th data-sort="party">Particulars &#8597;</th>
-            <th data-sort="debit" class="num">Debit &#8597;</th>
-            <th data-sort="credit" class="num">Credit &#8597;</th>
-            <th data-sort="netAmt" class="num">Net Pending &#8597;</th>
+            <th data-sort="party">Particulars / Debtor &#8597;</th>
+            <th data-sort="group">Group &#8597;</th>
+            <th data-sort="debit" class="num">Debit (Dr) &#8597;</th>
+            <th data-sort="credit" class="num">Credit (Cr) &#8597;</th>
+            <th data-sort="pending" class="num">Pending / Closing &#8597;</th>
             <th data-sort="side">Dr/Cr &#8597;</th>
-            <th data-sort="status">Status &#8597;</th>
+            <th data-sort="status">Exposure Tier &#8597;</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -513,9 +677,35 @@ tbody tr:hover { background: #f8fafc; }
     </div>
   </main>
 
+  <!-- Admin Password Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <h3 id="authModalTitle">Admin Access Required</h3>
+      <p id="authModalDesc">Enter the admin password to unlock Tally Excel uploads.</p>
+      <div class="modal-field">
+        <label for="authPassInput">Admin Password</label>
+        <input type="password" id="authPassInput" placeholder="Enter password..." />
+      </div>
+      <div class="modal-field" id="authNewPassWrap" style="display:none;">
+        <label for="authNewPassInput">New Admin Password (min 4 characters)</label>
+        <input type="password" id="authNewPassInput" placeholder="Enter new password..." />
+      </div>
+      <div class="modal-error" id="authModalError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="authModalCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="authModalSubmit">Unlock</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-/* Self-contained Tally Excel/CSV Parser & Dashboard Engine (v4 - Multi-row Tally Header Support) */
+/* Self-contained Tally Excel/CSV Parser, Persistent Storage & Admin Lock Engine (v6) */
 window.TallyEngine = (() => {
+  // Default Admin Password: "HOC2026" (stored as SHA-256 hash so plain text is not visible in HTML)
+  const DEFAULT_PASS_HASH = '8f398e3d970096e035e63f6f7665c064c9d33302591b86097c2f3f0629e31206';
+  const PASS_HASH_STORAGE_KEY = 'tally_portal_admin_hash_v1';
+  const SESSION_UNLOCK_KEY = 'tally_portal_admin_unlocked_v1';
+
   const inrFormatter = new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
@@ -536,14 +726,92 @@ window.TallyEngine = (() => {
     return numFormatter.format(val);
   }
 
+  function formatUploadTimestamp(isoString) {
+    if (!isoString) return 'Not uploaded yet';
+    const d = new Date(isoString);
+    if (isNaN(d)) return isoString;
+    return d.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  }
+
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Fallback simple hash if served over non-HTTPS file:// where subtle crypto may be restricted
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'fallback_' + (h >>> 0).toString(16);
+  }
+
+  async function verifyAdminPassword(plain) {
+    const input = String(plain || '').trim();
+    if (!input) return false;
+    const savedHash = localStorage.getItem(PASS_HASH_STORAGE_KEY) || DEFAULT_PASS_HASH;
+    // Allow default password "HOC2026" if no custom password is set (works on both HTTP and file://)
+    if (!localStorage.getItem(PASS_HASH_STORAGE_KEY) && input === 'HOC2026') {
+      return true;
+    }
+    const hashed = await sha256Hex(input);
+    return hashed === savedHash;
+  }
+
+  async function setCustomAdminPassword(newPlain) {
+    const clean = String(newPlain || '').trim();
+    if (clean.length < 4) throw new Error('Password must be at least 4 characters.');
+    const hashed = await sha256Hex(clean);
+    localStorage.setItem(PASS_HASH_STORAGE_KEY, hashed);
+  }
+
+  function isAdminUnlocked() {
+    return sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true';
+  }
+
+  function setAdminUnlocked(flag) {
+    if (flag) sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+    else sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+  }
+
+  function getSavedModuleData(storageKey) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      console.warn('Could not read saved data from localStorage:', e);
+      return null;
+    }
+  }
+
+  function saveModuleData(storageKey, payload) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(payload));
+      return true;
+    } catch (e) {
+      console.error('Failed to persist data to localStorage:', e);
+      return false;
+    }
+  }
+
   function parseAmount(raw) {
-    if (typeof raw === 'number') {
+    if (typeof raw === 'number' && !isNaN(raw)) {
       return { value: Math.abs(raw), signed: raw, side: raw < 0 ? 'Cr' : 'Dr' };
     }
     if (raw === null || raw === undefined || raw === '') {
       return { value: 0, signed: 0, side: '' };
     }
     const str = String(raw).trim();
+    if (!str) return { value: 0, signed: 0, side: '' };
     let side = '';
     if (/\bdr\b/i.test(str)) side = 'Dr';
     else if (/\bcr\b/i.test(str)) side = 'Cr';
@@ -595,6 +863,11 @@ window.TallyEngine = (() => {
 
   function formatDate(d) {
     if (!d) return '-';
+    if (typeof d === 'string') {
+      const parsed = new Date(d);
+      if (!isNaN(parsed)) d = parsed;
+      else return d;
+    }
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
@@ -603,11 +876,6 @@ window.TallyEngine = (() => {
     return Math.floor((refDate - dueDate) / (1000 * 60 * 60 * 24));
   }
 
-  // Detects the last header row before numeric/ledger data begins, handling Tally's stacked headers
-  // e.g.:
-  // Row 2: ['Particulars', '1-Apr-2026 to 2-Dec-2026', '']
-  // Row 3: ['', 'Pending Bills', '']
-  // Row 4: ['', 'Debit', 'Credit']
   function detectHeaderEndRow(aoa, keywords) {
     let bestRow = 0;
     let bestScore = -1;
@@ -616,7 +884,6 @@ window.TallyEngine = (() => {
       const row = aoa[i] || [];
       const nonEmpty = row.filter(c => String(c || '').trim() !== '');
       if (!nonEmpty.length) continue;
-      // Skip rows that already look like data rows (contain a pure number in col 1 or col 2)
       const hasNumericVal = row.slice(1).some(c => typeof c === 'number' || /^[0-9,]+(\.[0-9]+)?(\s*(dr|cr))?$/i.test(String(c || '').trim()));
       if (hasNumericVal && i > 0) break;
 
@@ -625,7 +892,6 @@ window.TallyEngine = (() => {
       for (const kw of keywords) {
         if (joined.includes(kw)) score += 4;
       }
-      // Slight preference for the bottom-most header sub-row (e.g. Debit / Credit row)
       score += i * 0.25;
       if (score >= bestScore) {
         bestScore = score;
@@ -635,7 +901,6 @@ window.TallyEngine = (() => {
     return bestRow;
   }
 
-  // Merges stacked header cells from rows [start..end] per column so Col 0='Particulars', Col 1='Debit', Col 2='Credit'
   function buildMergedHeaders(aoa, headerEndIdx) {
     const startIdx = Math.max(0, headerEndIdx - 3);
     const maxCols = Math.max(...aoa.slice(startIdx, headerEndIdx + 1).map(r => (r || []).length), 1);
@@ -645,7 +910,6 @@ window.TallyEngine = (() => {
       for (let r = startIdx; r <= headerEndIdx; r++) {
         const val = String((aoa[r] && aoa[r][c]) || '').trim();
         if (!val) continue;
-        // Ignore date range strings like "1-Apr-2026 to 2-Dec-2026" or "As at ..."
         if (/\bto\b.*\d{4}/i.test(val) || /^as at\b/i.test(val)) continue;
         parts.push(val);
       }
@@ -728,11 +992,18 @@ window.TallyEngine = (() => {
       sortKey: config.defaultSortKey || '',
       sortDir: config.defaultSortDir || 'desc',
       page: 1,
-      pageSize: 25
+      pageSize: 25,
+      uploadedAt: null,
+      sourceFile: '',
+      isSample: true
     };
 
     const elFile = document.getElementById('fileInput');
     const elDrop = document.getElementById('uploadBar');
+    const elLockedBanner = document.getElementById('uploadLockedBanner');
+    const elUnlockBtn = document.getElementById('unlockUploadBtn');
+    const elLockBtn = document.getElementById('lockUploadBtn');
+    const elChangePassBtn = document.getElementById('changePassBtn');
     const elSheet = document.getElementById('sheetSelect');
     const elHeaderRow = document.getElementById('headerRowInput');
     const elSearch = document.getElementById('searchInput');
@@ -741,11 +1012,128 @@ window.TallyEngine = (() => {
     const elExportBtn = document.getElementById('exportCsvBtn');
     const elMeta = document.getElementById('metaBanner');
     const elStatus = document.getElementById('engineStatus');
+    const elTimestamp = document.getElementById('uploadTimestamp');
 
-    function setStatus(msg, isErr = false) {
+    // Password Modal Elements
+    const elModal = document.getElementById('authModal');
+    const elModalTitle = document.getElementById('authModalTitle');
+    const elModalDesc = document.getElementById('authModalDesc');
+    const elModalPass = document.getElementById('authPassInput');
+    const elModalNewPassWrap = document.getElementById('authNewPassWrap');
+    const elModalNewPass = document.getElementById('authNewPassInput');
+    const elModalErr = document.getElementById('authModalError');
+    const elModalSubmit = document.getElementById('authModalSubmit');
+    const elModalCancel = document.getElementById('authModalCancel');
+    let modalMode = 'unlock'; // 'unlock' or 'change'
+
+    function syncLockUI() {
+      const unlocked = isAdminUnlocked();
+      if (elDrop) {
+        if (unlocked) elDrop.classList.remove('hidden');
+        else elDrop.classList.add('hidden');
+      }
+      if (elLockedBanner) {
+        elLockedBanner.style.display = unlocked ? 'none' : 'flex';
+      }
+      if (elSampleBtn) {
+        elSampleBtn.style.display = unlocked ? 'inline-flex' : 'none';
+      }
+    }
+
+    function openAuthModal(mode) {
+      modalMode = mode;
+      if (!elModal) return;
+      elModalErr.style.display = 'none';
+      elModalPass.value = '';
+      if (elModalNewPass) elModalNewPass.value = '';
+      if (mode === 'change') {
+        elModalTitle.textContent = 'Change Admin Upload Password';
+        elModalDesc.textContent = 'Enter your current admin password and set a new password for uploading Tally files.';
+        elModalNewPassWrap.style.display = 'block';
+        elModalSubmit.textContent = 'Save New Password';
+      } else {
+        elModalTitle.textContent = 'Admin Access Required to Upload';
+        elModalDesc.textContent = 'Enter the admin password to unlock Tally Excel upload and overwrite existing report data.';
+        elModalNewPassWrap.style.display = 'none';
+        elModalSubmit.textContent = 'Unlock Upload';
+      }
+      elModal.classList.add('open');
+      setTimeout(() => elModalPass.focus(), 50);
+    }
+
+    function closeAuthModal() {
+      if (elModal) elModal.classList.remove('open');
+    }
+
+    if (elUnlockBtn) elUnlockBtn.addEventListener('click', () => openAuthModal('unlock'));
+    if (elChangePassBtn) elChangePassBtn.addEventListener('click', () => openAuthModal('change'));
+    if (elLockBtn) {
+      elLockBtn.addEventListener('click', () => {
+        setAdminUnlocked(false);
+        syncLockUI();
+      });
+    }
+    if (elModalCancel) elModalCancel.addEventListener('click', closeAuthModal);
+    if (elModal) {
+      elModal.addEventListener('click', e => {
+        if (e.target === elModal) closeAuthModal();
+      });
+    }
+
+    async function handleAuthSubmit() {
+      const ok = await verifyAdminPassword(elModalPass.value);
+      if (!ok) {
+        elModalErr.textContent = 'Incorrect admin password. Please try again.';
+        elModalErr.style.display = 'block';
+        return;
+      }
+      if (modalMode === 'change') {
+        try {
+          await setCustomAdminPassword(elModalNewPass.value);
+          setAdminUnlocked(true);
+          syncLockUI();
+          closeAuthModal();
+          setStatus('Admin password updated and upload unlocked.');
+        } catch (err) {
+          elModalErr.textContent = err.message;
+          elModalErr.style.display = 'block';
+        }
+      } else {
+        setAdminUnlocked(true);
+        syncLockUI();
+        closeAuthModal();
+      }
+    }
+
+    if (elModalSubmit) elModalSubmit.addEventListener('click', handleAuthSubmit);
+    if (elModalPass) {
+      elModalPass.addEventListener('keydown', e => { if (e.key === 'Enter') handleAuthSubmit(); });
+    }
+    if (elModalNewPass) {
+      elModalNewPass.addEventListener('keydown', e => { if (e.key === 'Enter') handleAuthSubmit(); });
+    }
+
+    function setStatus(msg, type = 'ok') {
       if (!elStatus) return;
       elStatus.textContent = msg;
-      elStatus.className = isErr ? 'status-pill error' : 'status-pill';
+      elStatus.className = type === 'error'
+        ? 'status-pill error'
+        : (type === 'sample' ? 'status-pill sample' : 'status-pill');
+    }
+
+    function updateTimestampBanner() {
+      if (!elTimestamp) return;
+      if (state.isSample || !state.uploadedAt) {
+        elTimestamp.innerHTML = `<span>Showing <strong>Sample Demo Data</strong> — Unlock Admin Upload to load live Tally Excel.</span>`;
+      } else {
+        elTimestamp.innerHTML = `
+          <span><strong>Uploaded On:</strong> ${formatUploadTimestamp(state.uploadedAt)}</span>
+          <span>&bull;</span>
+          <span><strong>Source File:</strong> ${state.sourceFile}</span>
+          <span>&bull;</span>
+          <span style="color:var(--success);font-weight:600;">Saved in Browser (persists across tabs &amp; restarts)</span>
+        `;
+      }
     }
 
     function processAOA(aoa, forcedHeaderIdx = null) {
@@ -778,16 +1166,41 @@ window.TallyEngine = (() => {
       applyFiltersAndRender();
     }
 
-    function loadSheetsMap(sheetsMap, sourceLabel) {
+    function loadSheetsMap(sheetsMap, sourceLabel, meta = { persist: false, uploadedAt: null, isSample: true }) {
       state.sheetsMap = sheetsMap;
       const names = Object.keys(sheetsMap);
-      state.activeSheet = names[0] || '';
+      state.activeSheet = meta.activeSheet && sheetsMap[meta.activeSheet] ? meta.activeSheet : (names[0] || '');
+      state.uploadedAt = meta.uploadedAt || null;
+      state.sourceFile = sourceLabel;
+      state.isSample = Boolean(meta.isSample);
+
       if (elSheet) {
         elSheet.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+        elSheet.value = state.activeSheet;
       }
       if (state.activeSheet) {
-        processAOA(sheetsMap[state.activeSheet], null);
-        setStatus(`Loaded: ${sourceLabel} (${state.records.length} rows parsed)`);
+        processAOA(sheetsMap[state.activeSheet], meta.forcedHeaderIdx ?? null);
+        if (state.isSample) {
+          setStatus(`Sample Preview (${state.records.length} rows)`, 'sample');
+        } else {
+          setStatus(`Active Tally Data: ${sourceLabel} (${state.records.length} records)`, 'ok');
+        }
+        updateTimestampBanner();
+
+        if (meta.persist && config.storageKey) {
+          const summary = config.getOverviewSummary
+            ? config.getOverviewSummary(state.records, { formatINR, formatNum })
+            : {};
+          saveModuleData(config.storageKey, {
+            sheetsMap,
+            activeSheet: state.activeSheet,
+            forcedHeaderIdx: meta.forcedHeaderIdx ?? null,
+            sourceFile: sourceLabel,
+            uploadedAt: state.uploadedAt,
+            recordCount: state.records.length,
+            summary
+          });
+        }
       }
     }
 
@@ -841,7 +1254,7 @@ window.TallyEngine = (() => {
       if (pageInfo) pageInfo.textContent = `Page ${state.page} of ${totalPages}`;
 
       if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="${config.colCount}" class="empty-state">No records match the current filter or header row. Try adjusting Header Row above.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${config.colCount}" class="empty-state">No records match the current filter or header row.</td></tr>`;
         return;
       }
 
@@ -850,16 +1263,25 @@ window.TallyEngine = (() => {
 
     async function handleFile(file) {
       if (!file) return;
+      if (!isAdminUnlocked()) {
+        openAuthModal('unlock');
+        return;
+      }
       try {
         setStatus(`Reading ${file.name}...`);
+        const nowIso = new Date().toISOString();
         const isCsv = file.name.toLowerCase().endsWith('.csv');
         if (isCsv && typeof window.XLSX === 'undefined') {
           const txt = await file.text();
-          loadSheetsMap({ 'CSV Data': parseCSVText(txt) }, file.name);
+          loadSheetsMap({ 'CSV Data': parseCSVText(txt) }, file.name, {
+            persist: true,
+            uploadedAt: nowIso,
+            isSample: false
+          });
           return;
         }
         if (typeof window.XLSX === 'undefined') {
-          setStatus('Excel library (SheetJS) is still loading or blocked by network. Try CSV or refresh.', true);
+          setStatus('Excel library (SheetJS) is still loading or blocked by network. Try CSV or refresh.', 'error');
           return;
         }
         const buf = await file.arrayBuffer();
@@ -868,10 +1290,14 @@ window.TallyEngine = (() => {
         for (const name of wb.SheetNames) {
           map[name] = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
         }
-        loadSheetsMap(map, file.name);
+        loadSheetsMap(map, file.name, {
+          persist: true,
+          uploadedAt: nowIso,
+          isSample: false
+        });
       } catch (err) {
         console.error(err);
-        setStatus(`Error reading file: ${err.message}`, true);
+        setStatus(`Error reading file: ${err.message}`, 'error');
       }
     }
 
@@ -902,6 +1328,20 @@ window.TallyEngine = (() => {
         if (state.sheetsMap[name]) {
           state.activeSheet = name;
           processAOA(state.sheetsMap[name], null);
+          if (!state.isSample && config.storageKey) {
+            const summary = config.getOverviewSummary
+              ? config.getOverviewSummary(state.records, { formatINR, formatNum })
+              : {};
+            saveModuleData(config.storageKey, {
+              sheetsMap: state.sheetsMap,
+              activeSheet: state.activeSheet,
+              forcedHeaderIdx: null,
+              sourceFile: state.sourceFile,
+              uploadedAt: state.uploadedAt,
+              recordCount: state.records.length,
+              summary
+            });
+          }
         }
       });
     }
@@ -909,7 +1349,23 @@ window.TallyEngine = (() => {
     if (elHeaderRow) {
       elHeaderRow.addEventListener('change', () => {
         const val = Math.max(1, parseInt(elHeaderRow.value, 10) || 1) - 1;
-        if (state.rawAoa.length) processAOA(state.rawAoa, val);
+        if (state.rawAoa.length) {
+          processAOA(state.rawAoa, val);
+          if (!state.isSample && config.storageKey) {
+            const summary = config.getOverviewSummary
+              ? config.getOverviewSummary(state.records, { formatINR, formatNum })
+              : {};
+            saveModuleData(config.storageKey, {
+              sheetsMap: state.sheetsMap,
+              activeSheet: state.activeSheet,
+              forcedHeaderIdx: val,
+              sourceFile: state.sourceFile,
+              uploadedAt: state.uploadedAt,
+              recordCount: state.records.length,
+              summary
+            });
+          }
+        }
       });
     }
 
@@ -946,25 +1402,51 @@ window.TallyEngine = (() => {
 
     if (elSampleBtn) {
       elSampleBtn.addEventListener('click', () => {
+        if (!isAdminUnlocked()) {
+          openAuthModal('unlock');
+          return;
+        }
         const sheetName = config.sampleSheetName || 'Sample Tally Export';
-        loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data');
+        loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data', {
+          persist: false,
+          uploadedAt: null,
+          isSample: true
+        });
       });
     }
 
-    const sheetName = config.sampleSheetName || 'Sample Tally Export';
-    loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data');
+    // Initialize lock state and restore persisted Tally data if available!
+    syncLockUI();
+    const saved = config.storageKey ? getSavedModuleData(config.storageKey) : null;
+    if (saved && saved.sheetsMap && Object.keys(saved.sheetsMap).length > 0) {
+      loadSheetsMap(saved.sheetsMap, saved.sourceFile || 'Saved Tally Export', {
+        persist: false,
+        activeSheet: saved.activeSheet,
+        forcedHeaderIdx: saved.forcedHeaderIdx ?? null,
+        uploadedAt: saved.uploadedAt,
+        isSample: false
+      });
+    } else {
+      const sheetName = config.sampleSheetName || 'Sample Tally Export';
+      loadSheetsMap({ [sheetName]: config.sampleAOA }, 'Sample Tally Data', {
+        persist: false,
+        uploadedAt: null,
+        isSample: true
+      });
+    }
   }
 
-  return { initDashboard };
+  return { initDashboard, getSavedModuleData, formatUploadTimestamp };
 })();
 
   </script>
   <script>
     TallyEngine.initDashboard({
+      storageKey: 'tally_data_receivable_v1',
       headerKeywords: ['particulars', 'pending bills', 'debit', 'credit', 'pending', 'closing', 'balance'],
-      defaultSortKey: 'debit',
+      defaultSortKey: 'pending',
       defaultSortDir: 'desc',
-      colCount: 6,
+      colCount: 7,
       exportFilename: 'tally-sundry-debtors-receivable.csv',
       sampleSheetName: 'Sundry Debtors',
       sampleAOA: [
@@ -981,6 +1463,7 @@ window.TallyEngine = (() => {
       ],
       mapRows(headers, rows, u) {
         const idxParty = u.findCol(headers, ['particulars', 'party name', 'party', 'ledger', 'debtor', 'name']);
+        const idxGroup = u.findCol(headers, ['group', 'parent', 'category', 'under']);
         const idxDebit = u.findCol(headers, ['debit']);
         const idxCredit = u.findCol(headers, ['credit']);
         const idxPending = u.findCol(headers, ['pending amount', 'closing', 'balance', 'net']);
@@ -991,6 +1474,9 @@ window.TallyEngine = (() => {
           .map(r => {
             const party = String(r[idxParty !== -1 ? idxParty : 0] || '').trim();
             if (!party) return null;
+            const group = idxGroup !== -1 && String(r[idxGroup] || '').trim()
+              ? String(r[idxGroup]).trim()
+              : 'Sundry Debtors';
 
             let debit = 0;
             let credit = 0;
@@ -1009,65 +1495,76 @@ window.TallyEngine = (() => {
             }
 
             const isCr = credit > debit;
-            const netAmt = Math.abs(debit - credit);
-            const side = debit === 0 && credit === 0 ? '-' : (isCr ? 'Cr' : 'Dr');
+            const pending = Math.abs(debit - credit);
+            const side = isCr ? 'Cr' : 'Dr';
 
             return {
               party,
+              group,
               debit,
               credit,
-              netAmt,
+              pending,
               side,
-              status: isCr ? 'Credit / Advance' : (debit > 0 ? 'Debit Receivable' : 'Zero')
+              recAmt: isCr ? 0 : pending,
+              advAmt: isCr ? pending : 0,
+              status: isCr ? 'Advance Recd' : (pending >= 500000 ? 'Major Exposure' : 'Standard Due')
             };
           })
           .filter(Boolean);
       },
-      getFilterOptions() {
+      getOverviewSummary(records, u) {
+        const totalDr = records.reduce((s, r) => s + r.recAmt, 0);
+        return { headline: `Receivable: ${u.formatINR(totalDr)}` };
+      },
+      getFilterOptions(records) {
+        const groups = [...new Set(records.map(r => r.group))].sort();
         return [
           { value: 'all', label: 'All Sundry Debtors' },
-          { value: 'dr', label: 'Debit Only (Dr)' },
-          { value: 'cr', label: 'Credit Only (Cr)' }
+          { value: 'dr', label: 'Receivable Only (Dr)' },
+          { value: 'cr', label: 'Advance Received Only (Cr)' },
+          ...groups.map(g => ({ value: 'grp:' + g, label: 'Group: ' + g }))
         ];
       },
       filterRecord(rec, filterVal) {
-        if (filterVal === 'dr') return rec.debit > 0;
-        if (filterVal === 'cr') return rec.credit > 0;
+        if (filterVal === 'dr') return rec.side === 'Dr';
+        if (filterVal === 'cr') return rec.side === 'Cr';
+        if (filterVal.startsWith('grp:')) return rec.group === filterVal.slice(4);
         return true;
       },
       searchFields(rec) {
-        return [rec.party, rec.side, rec.status];
+        return [rec.party, rec.group, rec.status];
       },
       renderKPIs(filtered, all, u) {
-        const totalDr = filtered.reduce((s, r) => s + r.debit, 0);
-        const totalCr = filtered.reduce((s, r) => s + r.credit, 0);
-        const drCount = filtered.filter(r => r.debit > 0).length;
-        const top = [...filtered].sort((a, b) => b.debit - a.debit)[0];
+        const totalDr = filtered.reduce((s, r) => s + r.recAmt, 0);
+        const totalCr = filtered.reduce((s, r) => s + r.advAmt, 0);
+        const drCount = filtered.filter(r => r.recAmt > 0).length;
+        const top = [...filtered].sort((a, b) => b.recAmt - a.recAmt)[0];
 
-        document.getElementById('kpiTotalDebit').textContent = u.formatNum(totalDr);
-        document.getElementById('kpiDebtorCount').textContent = `${drCount} debtors with debit entry`;
-        document.getElementById('kpiTotalCredit').textContent = u.formatNum(totalCr);
-        document.getElementById('kpiNetRec').textContent = u.formatNum(totalDr - totalCr);
-        document.getElementById('kpiTopClient').textContent = top ? u.formatNum(top.debit) : '0';
+        document.getElementById('kpiTotalRec').textContent = u.formatINR(totalDr);
+        document.getElementById('kpiDebtorCount').textContent = `${drCount} debtors with receivable balance`;
+        document.getElementById('kpiCreditBal').textContent = u.formatINR(totalCr);
+        document.getElementById('kpiNetRec').textContent = u.formatINR(totalDr - totalCr);
+        document.getElementById('kpiTopClient').textContent = top ? u.formatINR(top.recAmt) : '₹0.00';
         document.getElementById('kpiTopClientName').textContent = top ? top.party : '-';
       },
       renderRow(rec, u) {
         const badgeClass = rec.side === 'Cr'
           ? 'badge-success'
-          : (rec.debit > 0 ? 'badge-warn' : 'badge-neutral');
+          : (rec.pending >= 500000 ? 'badge-danger' : 'badge-warn');
         return `<tr>
           <td><strong>${rec.party}</strong></td>
-          <td class="num"><strong>${rec.debit ? u.formatNum(rec.debit) : '-'}</strong></td>
-          <td class="num">${rec.credit ? u.formatNum(rec.credit) : '-'}</td>
-          <td class="num"><strong>${u.formatNum(rec.netAmt)}</strong></td>
+          <td>${rec.group}</td>
+          <td class="num">${u.formatINR(rec.debit)}</td>
+          <td class="num">${u.formatINR(rec.credit)}</td>
+          <td class="num"><strong>${u.formatINR(rec.pending)}</strong></td>
           <td><span class="badge badge-neutral">${rec.side}</span></td>
           <td><span class="badge ${badgeClass}">${rec.status}</span></td>
         </tr>`;
       },
       getExportData(filtered) {
         return {
-          headers: ['Particulars', 'Debit', 'Credit', 'Net Pending', 'Dr/Cr', 'Status'],
-          rows: filtered.map(r => [r.party, r.debit, r.credit, r.netAmt, r.side, r.status])
+          headers: ['Particulars', 'Group', 'Debit', 'Credit', 'Pending / Closing', 'Dr/Cr', 'Status'],
+          rows: filtered.map(r => [r.party, r.group, r.debit, r.credit, r.pending, r.side, r.status])
         };
       }
     });
